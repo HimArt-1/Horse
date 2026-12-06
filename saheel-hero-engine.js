@@ -5,294 +5,6 @@
   const TAIF_TRACK = [40.4764623, 21.4085991];
   const RIYADH_CITY = [46.6753, 24.7136];
   const RIYADH_TRACK = [46.78593, 24.98410];
-  const SCAN_TAU = Math.PI * 2;
-  const SCAN_C = {
-    gold: '233,188,92', hi: '242,206,118', lo: '201,146,43',
-    cream: '255,243,214', soft: '255,239,198'
-  };
-  const scanClamp = (v, a, b) => v < a ? a : v > b ? b : v;
-  const scanLerp = (a, b, t) => a + (b - a) * t;
-  const scanSmooth = (t) => t * t * (3 - 2 * t);
-  const scanFrac = (t) => t - Math.floor(t);
-  const scanRgba = (c, a) => 'rgba(' + c + ',' + a + ')';
-  let scanQrCache = null;
-
-  function scanRng(seed) {
-    let s = (seed >>> 0) || 1;
-    return function () {
-      s ^= s << 13; s >>>= 0;
-      s ^= s >> 17;
-      s ^= s << 5; s >>>= 0;
-      return s / 4294967296;
-    };
-  }
-
-  function scanGlow(ctx, color, blur, draw) {
-    ctx.save();
-    ctx.shadowColor = color;
-    ctx.shadowBlur = blur;
-    draw();
-    ctx.restore();
-  }
-
-  function scanRoundRect(ctx, x, y, w, h, r) {
-    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
-  function scanQrMatrix() {
-    if (scanQrCache) return scanQrCache;
-    const N = 25;
-    const matrix = Array.from({ length: N }, () => new Array(N).fill(0));
-    const reserved = Array.from({ length: N }, () => new Array(N).fill(0));
-    const finder = (r0, c0) => {
-      for (let i = -1; i <= 7; i++) {
-        for (let j = -1; j <= 7; j++) {
-          const r = r0 + i, c = c0 + j;
-          if (r < 0 || c < 0 || r >= N || c >= N) continue;
-          reserved[r][c] = 1;
-          const inside = i >= 0 && i <= 6 && j >= 0 && j <= 6;
-          const ring = i === 0 || i === 6 || j === 0 || j === 6;
-          const core = i >= 2 && i <= 4 && j >= 2 && j <= 4;
-          matrix[r][c] = inside && (ring || core) ? 1 : 0;
-        }
-      }
-    };
-    finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
-    for (let i = -2; i <= 2; i++) {
-      for (let j = -2; j <= 2; j++) {
-        const r = 18 + i, c = 18 + j;
-        reserved[r][c] = 1;
-        matrix[r][c] = Math.max(Math.abs(i), Math.abs(j)) !== 1 ? 1 : 0;
-      }
-    }
-    for (let i = 8; i < N - 8; i++) {
-      matrix[6][i] = i % 2 === 0 ? 1 : 0; reserved[6][i] = 1;
-      matrix[i][6] = i % 2 === 0 ? 1 : 0; reserved[i][6] = 1;
-    }
-    matrix[N - 8][8] = 1; reserved[N - 8][8] = 1;
-    const a0 = Math.floor(N / 2) - 3, a1 = a0 + 6;
-    const rand = scanRng(0x5A4EE1);
-    for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) {
-        if (reserved[r][c]) continue;
-        if (r >= a0 && r <= a1 && c >= a0 && c <= a1) {
-          reserved[r][c] = 2; matrix[r][c] = 0; continue;
-        }
-        matrix[r][c] = rand() < 0.46 ? 1 : 0;
-      }
-    }
-    scanQrCache = { N, matrix, reserved };
-    return scanQrCache;
-  }
-
-  function drawScanMark(ctx, cx, cy, size, alpha) {
-    const radius = size * 0.30;
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = scanRgba(SCAN_C.hi, alpha);
-    ctx.lineWidth = Math.max(2, size * 0.115);
-    ctx.beginPath();
-    ctx.arc(cx, cy - size * 0.03, radius, Math.PI * 0.90, Math.PI * 0.10, true);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(cx - radius * 0.985, cy + size * 0.06);
-    ctx.lineTo(cx - radius * 0.92, cy + size * 0.28);
-    ctx.moveTo(cx + radius * 0.985, cy + size * 0.06);
-    ctx.lineTo(cx + radius * 0.92, cy + size * 0.28);
-    ctx.stroke();
-    ctx.fillStyle = scanRgba(SCAN_C.lo, alpha * 0.9);
-    for (let i = 0; i < 6; i++) {
-      const angle = Math.PI * (0.82 - i * 0.128);
-      ctx.beginPath();
-      ctx.arc(cx + Math.cos(angle) * radius, cy - size * 0.03 - Math.sin(angle) * radius, size * 0.026, 0, SCAN_TAU);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function drawScanVisual(ctx, opts) {
-    const cx = opts.cx, cy = opts.cy, size = opts.size, t = opts.t;
-    const progress = scanClamp(opts.progress, 0, 1);
-    const showPhone = opts.phone !== false;
-    if (progress <= 0.001) return;
-    const qr = scanQrMatrix(), N = qr.N;
-    const cardX = cx + size * 0.30, cardY = cy;
-    const left = cardX - size / 2, top = cardY - size / 2;
-    const phoneX = cx - size * 1.05, phoneY = cy + size * 0.15;
-    const phoneW = size * 0.46, phoneH = size * 0.94;
-
-    ctx.save();
-    ctx.globalAlpha = scanSmooth(scanClamp(progress * 1.15, 0, 1));
-
-    const pulse = scanFrac(t * 0.30);
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 3; i++) {
-      const k = scanFrac(pulse + i / 3);
-      ctx.strokeStyle = scanRgba(SCAN_C.gold, 0.14 * (1 - k) * progress);
-      ctx.beginPath(); ctx.arc(cardX, cardY, size * (0.66 + k * 0.72), 0, SCAN_TAU); ctx.stroke();
-    }
-
-    if (showPhone && progress > 0.35) {
-      const beamProgress = scanSmooth(scanClamp((progress - 0.35) / 0.4, 0, 1));
-      const fromX = phoneX + phoneW * 0.52, fromY = phoneY - phoneH * 0.26;
-      const beam = ctx.createLinearGradient(fromX, fromY, left, cardY);
-      beam.addColorStop(0, scanRgba(SCAN_C.gold, 0));
-      beam.addColorStop(0.55, scanRgba(SCAN_C.gold, 0.055 * beamProgress));
-      beam.addColorStop(1, scanRgba(SCAN_C.hi, 0.16 * beamProgress));
-      ctx.fillStyle = beam;
-      ctx.beginPath();
-      ctx.moveTo(fromX, fromY - size * 0.012);
-      ctx.lineTo(left, cardY - size * 0.30);
-      ctx.lineTo(left, cardY + size * 0.30);
-      ctx.lineTo(fromX, fromY + size * 0.012);
-      ctx.closePath(); ctx.fill();
-      const rand = scanRng(77);
-      for (let i = 0; i < 16; i++) {
-        const offset = rand(), spread = rand() - 0.5;
-        const k = scanFrac(t * 0.55 + offset), eased = scanSmooth(k);
-        const x = scanLerp(left, fromX, eased);
-        const y = scanLerp(cardY + spread * size * 0.36, fromY, eased);
-        ctx.fillStyle = scanRgba(SCAN_C.soft, Math.sin(Math.PI * k) * 0.8 * beamProgress);
-        ctx.fillRect(x - 1.1, y - 1.1, 2.2, 2.2);
-      }
-    }
-
-    const plate = ctx.createLinearGradient(left, top, left, top + size);
-    plate.addColorStop(0, 'rgba(11,10,8,0.94)');
-    plate.addColorStop(1, 'rgba(4,4,4,0.97)');
-    ctx.fillStyle = plate;
-    scanRoundRect(ctx, left - size * 0.085, top - size * 0.085, size * 1.17, size * 1.17, size * 0.07);
-    ctx.fill();
-    ctx.strokeStyle = scanRgba(SCAN_C.gold, 0.26); ctx.lineWidth = 1; ctx.stroke();
-
-    const sweepY = top + size * scanFrac(t * 0.40), band = size * 0.11;
-    if (progress > 0.25) {
-      const sweep = scanSmooth(scanClamp((progress - 0.25) / 0.3, 0, 1));
-      const glow = ctx.createLinearGradient(left, sweepY - band, left, sweepY + band * 0.5);
-      glow.addColorStop(0, scanRgba(SCAN_C.gold, 0));
-      glow.addColorStop(0.8, scanRgba(SCAN_C.gold, 0.07 * sweep));
-      glow.addColorStop(1, scanRgba(SCAN_C.gold, 0.13 * sweep));
-      ctx.fillStyle = glow; ctx.fillRect(left, sweepY - band, size, band * 1.5);
-    }
-
-    const cell = size / N, pad = cell * 0.11, revealWave = progress * (N * 2 + 6);
-    for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) {
-        if (!qr.matrix[r][c]) continue;
-        const appear = scanClamp((revealWave - (r + c)) / 4, 0, 1);
-        if (appear <= 0.02) continue;
-        const x = left + c * cell, y = top + r * cell;
-        const distance = Math.abs(y + cell / 2 - sweepY);
-        const lit = distance < band ? Math.pow(1 - distance / band, 1.6) : 0;
-        const structural = qr.reserved[r][c] === 1;
-        const alpha = ((structural ? 0.92 : 0.58) + lit * 0.40) * appear;
-        const moduleSize = (cell - pad * 2) * (1 + lit * 0.20) * (0.55 + 0.45 * appear);
-        ctx.fillStyle = lit > 0.2 ? scanRgba(SCAN_C.soft, alpha) : structural ? scanRgba(SCAN_C.cream, alpha) : scanRgba(SCAN_C.gold, alpha);
-        scanRoundRect(ctx, x + cell / 2 - moduleSize / 2, y + cell / 2 - moduleSize / 2, moduleSize, moduleSize, moduleSize * 0.26);
-        ctx.fill();
-      }
-    }
-
-    if (progress > 0.25) {
-      const sweep = scanSmooth(scanClamp((progress - 0.25) / 0.3, 0, 1));
-      scanGlow(ctx, scanRgba(SCAN_C.soft, 0.9), 14, () => {
-        ctx.strokeStyle = scanRgba(SCAN_C.cream, 0.85 * sweep); ctx.lineWidth = 1.3;
-        ctx.beginPath(); ctx.moveTo(left - size * 0.02, sweepY); ctx.lineTo(left + size * 1.02, sweepY); ctx.stroke();
-      });
-    }
-
-    if (progress > 0.55) {
-      const logoProgress = scanSmooth(scanClamp((progress - 0.55) / 0.35, 0, 1));
-      const logoSize = cell * 7.7;
-      ctx.save(); ctx.globalAlpha = logoProgress;
-      ctx.fillStyle = '#050505';
-      scanRoundRect(ctx, cardX - logoSize / 2, cardY - logoSize / 2, logoSize, logoSize, logoSize * 0.22);
-      ctx.fill(); ctx.strokeStyle = scanRgba(SCAN_C.gold, 0.5); ctx.lineWidth = 1; ctx.stroke();
-      drawScanMark(ctx, cardX, cardY, logoSize * 0.86, 0.95);
-      ctx.restore();
-    }
-
-    const bracketOffset = size * 0.605, bracketLength = size * 0.19;
-    const bracketProgress = scanSmooth(scanClamp(progress / 0.5, 0, 1));
-    const breathe = 1 + Math.sin(t * 1.5) * 0.012;
-    ctx.save(); ctx.strokeStyle = scanRgba(SCAN_C.hi, 0.92 * bracketProgress); ctx.lineWidth = 2; ctx.lineCap = 'square';
-    scanGlow(ctx, scanRgba(SCAN_C.gold, 0.5), 12, () => {
-      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach((side) => {
-        const x = cardX + side[0] * bracketOffset * breathe;
-        const y = cardY + side[1] * bracketOffset * breathe;
-        ctx.beginPath();
-        ctx.moveTo(x, y - side[1] * bracketLength * bracketProgress);
-        ctx.lineTo(x, y);
-        ctx.lineTo(x - side[0] * bracketLength * bracketProgress, y);
-        ctx.stroke();
-      });
-    });
-    ctx.restore();
-
-    if (showPhone && progress > 0.35) {
-      const phoneProgress = scanSmooth(scanClamp((progress - 0.35) / 0.4, 0, 1));
-      ctx.save(); ctx.globalAlpha = phoneProgress;
-      ctx.fillStyle = 'rgba(7,7,8,0.96)';
-      scanRoundRect(ctx, phoneX, phoneY - phoneH / 2, phoneW, phoneH, phoneW * 0.17);
-      ctx.fill(); ctx.strokeStyle = scanRgba(SCAN_C.gold, 0.5); ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.fillStyle = scanRgba(SCAN_C.gold, 0.32);
-      scanRoundRect(ctx, phoneX + phoneW * 0.38, phoneY - phoneH / 2 + phoneW * 0.095, phoneW * 0.24, phoneW * 0.032, phoneW * 0.02);
-      ctx.fill();
-      const screenX = phoneX + phoneW * 0.095, screenY = phoneY - phoneH / 2 + phoneW * 0.215;
-      const screenW = phoneW * 0.81, screenH = phoneH - phoneW * 0.42;
-      ctx.save(); scanRoundRect(ctx, screenX, screenY, screenW, screenH, phoneW * 0.08); ctx.clip();
-      ctx.fillStyle = scanRgba(SCAN_C.gold, 0.14); ctx.fillRect(screenX, screenY, screenW, screenH * 0.15);
-      ctx.fillStyle = scanRgba(SCAN_C.soft, 0.55); ctx.fillRect(screenX + screenW * 0.10, screenY + screenH * 0.062, screenW * 0.34, Math.max(1.5, screenH * 0.020));
-      ctx.fillStyle = scanRgba(SCAN_C.gold, 0.45); ctx.fillRect(screenX + screenW * 0.66, screenY + screenH * 0.062, screenW * 0.24, Math.max(1.5, screenH * 0.020));
-      for (let i = 0; i < 4; i++) {
-        const lineY = screenY + screenH * (0.30 + i * 0.135);
-        ctx.strokeStyle = scanRgba(SCAN_C.gold, 0.22); ctx.lineWidth = 1; ctx.setLineDash([3,4]);
-        ctx.beginPath(); ctx.moveTo(screenX + screenW * 0.06, lineY); ctx.lineTo(screenX + screenW * 0.94, lineY); ctx.stroke(); ctx.setLineDash([]);
-        const runner = scanFrac(t * (0.30 + i * 0.055) + i * 0.21);
-        const runnerX = screenX + screenW * (0.94 - 0.88 * runner), lead = i === 1;
-        ctx.fillStyle = scanRgba(lead ? SCAN_C.soft : SCAN_C.gold, lead ? 0.95 : 0.5);
-        ctx.beginPath(); ctx.arc(runnerX, lineY, lead ? 3 : 2, 0, SCAN_TAU); ctx.fill();
-      }
-      ctx.restore();
-      ctx.strokeStyle = scanRgba(SCAN_C.gold, 0.22); ctx.lineWidth = 1;
-      scanRoundRect(ctx, screenX, screenY, screenW, screenH, phoneW * 0.08); ctx.stroke();
-      const buttonW = screenW * 0.74, buttonH = phoneW * 0.20;
-      const buttonX = screenX + (screenW - buttonW) / 2, buttonY = screenY + screenH - buttonH - phoneW * 0.10;
-      const button = ctx.createLinearGradient(buttonX, buttonY, buttonX, buttonY + buttonH);
-      button.addColorStop(0, '#F2CE76'); button.addColorStop(1, '#C9922B');
-      ctx.fillStyle = button; scanRoundRect(ctx, buttonX, buttonY, buttonW, buttonH, buttonH / 2); ctx.fill();
-      ctx.fillStyle = 'rgba(23,17,4,0.75)'; ctx.fillRect(buttonX + buttonW * 0.30, buttonY + buttonH * 0.44, buttonW * 0.40, Math.max(1.6, buttonH * 0.11));
-      ctx.restore();
-    }
-
-    if (progress > 0.6) {
-      const statusProgress = scanSmooth(scanClamp((progress - 0.6) / 0.4, 0, 1));
-      const barW = size * 1.17, barX = cardX - barW / 2, barY = cardY + size * 0.70;
-      ctx.save(); ctx.globalAlpha = statusProgress;
-      ctx.strokeStyle = scanRgba(SCAN_C.gold, 0.20); ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(barX, barY); ctx.lineTo(barX + barW, barY); ctx.stroke();
-      const fill = scanFrac(t * 0.40);
-      scanGlow(ctx, scanRgba(SCAN_C.gold, 0.7), 10, () => {
-        ctx.strokeStyle = scanRgba(SCAN_C.hi, 0.95); ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(barX, barY); ctx.lineTo(barX + barW * fill, barY); ctx.stroke();
-      });
-      ctx.font = '500 ' + Math.round(size * 0.045) + 'px "IBM Plex Mono", monospace';
-      ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillStyle = scanRgba(SCAN_C.gold, 0.6);
-      ctx.fillText(fill > 0.92 ? 'GATE OPEN' : 'SCANNING', barX, barY + size * 0.045);
-      ctx.textAlign = 'right'; ctx.fillStyle = scanRgba(SCAN_C.soft, 0.85);
-      ctx.fillText(String(Math.round(fill * 100)).padStart(2, '0') + '%', barX + barW, barY + size * 0.045);
-      ctx.restore();
-    }
-    ctx.restore();
-  }
 
   class SaheelEngine {
     constructor() {
@@ -310,6 +22,8 @@
 
       this.ctx = this.canvas.getContext('2d', { alpha: false });
       this.p = 0; this.pt = 0; this.t = 0;
+      this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      this.graticule = this.buildGraticule();
       this.hubT = 0; this.hubMix = 0;
       this.mouse = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4, active: false };
       this.geo = null; this.slow = 0;
@@ -429,14 +143,15 @@
       const root = this.scrollyContainer;
       const rootTop = root ? root.getBoundingClientRect().top + window.scrollY : 0;
       const travel = root ? Math.max(window.innerHeight, root.offsetHeight - window.innerHeight) : window.innerHeight * 6;
-      const target = rootTop + (Math.max(0, Math.min(this.N - 1, i)) / Math.max(1, this.N - 1)) * travel;
-      window.scrollTo({ top: target, behavior: 'smooth' });
+      const restPoints = [0, 0.18, 0.315, 0.44, 0.585, 0.73, 0.855, 0.98];
+      window.scrollTo({ top: rootTop + restPoints[i] * travel, behavior: this.reducedMotion.matches ? 'instant' : 'smooth' });
     }
 
     onScroll() {
       const root = this.scrollyContainer;
       if (root) {
         const rect = root.getBoundingClientRect();
+        this.heroOffscreen = rect.bottom <= 0 || rect.top >= window.innerHeight;
         const travel = Math.max(1, root.offsetHeight - window.innerHeight);
         this.pt = Math.min(1, Math.max(0, -rect.top / travel));
       } else {
@@ -461,7 +176,6 @@
       this.ctx.fillRect(0, 0, this.W, this.H);
 
       if (this.rail) {
-        this.rail.style.display = this.W < 720 ? 'none' : 'flex';
         const labels = this.W >= 1180;
         this.rail.querySelectorAll('[data-lab]').forEach((l) => { l.style.display = labels ? 'block' : 'none'; });
       }
@@ -549,85 +263,16 @@
       img.src = 'images/saheel-network-logo.png';
     }
 
-    buildScan() {
-      // A precise instant-entry interface: QR portal, data beam and mobile confirmation.
-      const w = 660, h = 440, cv = document.createElement('canvas');
-      cv.width = w; cv.height = h;
-      const x = cv.getContext('2d');
-      x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.lineCap = 'round'; x.lineJoin = 'round';
-      const stroke = (width, draw) => { x.lineWidth = width; x.beginPath(); draw(x); x.stroke(); };
-      const rr = (left, top, width, height, radius) => {
-        x.beginPath(); x.roundRect(left, top, width, height, radius); x.stroke();
-      };
-      const finder = (cx, cy) => {
-        x.lineWidth = 8; x.strokeRect(cx, cy, 42, 42);
-        x.lineWidth = 5; x.strokeRect(cx + 11, cy + 11, 20, 20);
-      };
-
-      // QR portal — framed, generous and immediately recognisable.
-      x.lineWidth = 6; rr(70, 76, 238, 238, 22);
-      x.lineWidth = 3; rr(83, 89, 212, 212, 14);
-      finder(104, 110); finder(218, 110); finder(104, 224);
-      const modules = [
-        [4,1],[5,1],[4,2],[6,2],[3,3],[4,3],[6,3],[1,4],[2,4],[4,4],[5,4],[7,4],
-        [2,5],[3,5],[5,5],[6,5],[7,5],[1,6],[4,6],[6,6],[7,6],[3,7],[4,7],[6,7],[7,7]
-      ];
-      modules.forEach(m => {
-        const mx = 100 + m[0] * 23, my = 106 + m[1] * 23;
-        x.fillRect(mx, my, 11, 11);
-      });
-
-      // Corner brackets and the travelling scan beam.
-      stroke(11, p => {
-        p.moveTo(54, 136); p.lineTo(54, 60); p.lineTo(130, 60);
-        p.moveTo(248, 60); p.lineTo(324, 60); p.lineTo(324, 136);
-        p.moveTo(324, 254); p.lineTo(324, 330); p.lineTo(248, 330);
-        p.moveTo(130, 330); p.lineTo(54, 330); p.lineTo(54, 254);
-      });
-      stroke(5, p => { p.moveTo(88, 196); p.lineTo(291, 196); });
-      stroke(2.5, p => {
-        p.moveTo(92, 188); p.lineTo(287, 188);
-        p.moveTo(92, 204); p.lineTo(287, 204);
-      });
-
-      // Data stream into a clean mobile interface.
-      stroke(4, p => {
-        p.moveTo(326, 175); p.bezierCurveTo(356, 148, 374, 146, 405, 158);
-        p.moveTo(326, 216); p.bezierCurveTo(360, 238, 377, 241, 405, 230);
-      });
-      for (let i = 0; i < 5; i++) {
-        x.beginPath(); x.arc(345 + i * 13, 196 + Math.sin(i * 1.4) * 14, 4.5, 0, Math.PI * 2); x.fill();
-      }
-
-      // Smartphone in slight perspective, with a positive entry confirmation.
-      x.save();
-      x.translate(503, 204); x.rotate(0.075);
-      x.lineWidth = 10; rr(-84, -146, 168, 292, 30);
-      x.lineWidth = 3; rr(-69, -126, 138, 250, 21);
-      stroke(6, p => { p.moveTo(-20, -134); p.lineTo(20, -134); });
-      x.lineWidth = 6; x.beginPath(); x.arc(0, -20, 48, 0, Math.PI * 2); x.stroke();
-      stroke(11, p => { p.moveTo(-24, -18); p.lineTo(-5, 2); p.lineTo(29, -39); });
-      stroke(4, p => {
-        p.moveTo(-38, 60); p.lineTo(38, 60);
-        p.moveTo(-29, 81); p.lineTo(29, 81);
-      });
-      x.beginPath(); x.arc(0, 132, 5, 0, Math.PI * 2); x.fill();
-      x.restore();
-
-      // A restrained orbit hints at instant network hand-off.
-      stroke(3, p => { p.ellipse(337, 196, 285, 126, -0.04, -0.62, 0.72); });
-      this.scanPts = this.samplePts(cv, 2500);
-      this.scanAspect = h / w;
-    }
 
     loop(now) {
       this.raf = requestAnimationFrame(this.loop);
       const dt = Math.min(50, now - (this.last || now));
       this.last = now;
+      if (document.hidden || this.heroOffscreen) return;
       if (dt > 26) this.slow++; else this.slow = Math.max(0, this.slow - 1);
       if (this.slow > 45 && this.count > 700) { this.count = Math.floor(this.count * 0.75); this.slow = 0; }
-      this.t += dt / 1000;
-      this.p += (this.pt - this.p) * 0.075;
+      if (!this.reducedMotion.matches) this.t += dt / 1000;
+      this.p += (this.pt - this.p) * (this.reducedMotion.matches ? 1 : 1 - Math.exp(-dt / 180));
       this.hubMix += (this.hubT - this.hubMix) * 0.06;
       this.mouse.x += (this.mouse.tx - this.mouse.x) * 0.12;
       this.mouse.y += (this.mouse.ty - this.mouse.y) * 0.12;
@@ -651,6 +296,7 @@
         }
         if (hubOn) o = 0;
         const el = this.acts[i];
+        el.inert = hubOn || o <= 0.6;
         if (el._o !== o.toFixed(2)) { el.style.opacity = o.toFixed(3); el._o = o.toFixed(2); }
         el.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
         el.style.pointerEvents = (!hubOn && o > 0.6) ? 'auto' : 'none';
@@ -708,6 +354,8 @@
         this.actIndex = idx;
         this.dots.forEach((d, i) => {
           const on = i === idx;
+          if (on) d.setAttribute('aria-current', 'step');
+          else d.removeAttribute('aria-current');
           const tick = d.querySelector('[data-tick]'), lab = d.querySelector('[data-lab]');
           if (tick) {
             tick.style.width = on ? '30px' : '14px';
@@ -751,29 +399,6 @@
       this.scene();
       ctx.globalCompositeOperation = 'source-over';
 
-      // The scan act uses the supplied visual language as a dedicated premium
-      // interface layer. It stays above the ambient particle field and below
-      // the DOM copy, so the instruction remains readable at every viewport.
-      const seg = 1 / this.N;
-      const local = (this.p - seg * 2) / seg;
-      const enter = this.smooth(local / 0.20);
-      const exit = this.smooth((1 - local) / 0.22);
-      const visibility = Math.min(enter, exit) * (1 - this.hubMix);
-      if (visibility > 0.002) {
-        const showPhone = this.W >= 760;
-        const size = Math.min(
-          this.W * (showPhone ? 0.24 : 0.55),
-          this.H * (showPhone ? 0.39 : 0.30)
-        );
-        drawScanVisual(ctx, {
-          cx: this.W * (showPhone ? 0.56 : 0.43),
-          cy: this.H * (showPhone ? 0.40 : 0.32),
-          size,
-          t: this.t,
-          progress: visibility,
-          phone: showPhone
-        });
-      }
     }
 
     smooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
@@ -1005,45 +630,29 @@
         [151.21, -33.87], [-46.63, -23.55], [36.82, -1.29], [72.88, 19.08], [-118.24, 34.05],
         [121.47, 31.23], [18.42, -33.92]
       ];
-      let tries = 0;
-      const attempt = () => {
-        if (window.d3 && window.topojson) {
-          fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json')
-            .then(r => r.json())
-            .then(topo => {
-              const fc = window.topojson.feature(topo, topo.objects.countries);
-              const rings = [], ksa = [];
-              fc.features.forEach(f => {
-                const isK = String(f.id) === '682';
-                const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
-                polys.forEach(poly => {
-                  poly.forEach(ring => {
-                    const simp = [];
-                    for (let i = 0; i < ring.length; i++) {
-                      const last = simp[simp.length - 1];
-                      if (!last || i === ring.length - 1 || Math.hypot(ring[i][0] - last[0], ring[i][1] - last[1]) > (isK ? 0.25 : 0.9)) simp.push(ring[i]);
-                    }
-                    if (simp.length > 2) (isK ? ksa : rings).push(simp);
-                  });
-                });
-              });
-              self.geo = rings; self.ksaRings = ksa;
-              const feat = fc.features.filter(f => String(f.id) === '682')[0];
-              if (feat && window.d3 && window.d3.geoContains) self.sampleKsa(feat);
-            })
-            .catch(() => {});
-        } else if (tries++ < 70) {
-          setTimeout(attempt, 140);
-        }
-      };
-      attempt();
+      fetch('assets/race/world-coastlines.json')
+        .then(response => response.ok ? response.json() : Promise.reject())
+        .then(({ geo, ksa }) => {
+          self.geo = geo;
+          self.ksaRings = ksa;
+          self.sampleKsa(ksa);
+        })
+        .catch(() => { /* The route and coordinate grid remain available offline. */ });
     }
 
-    sampleKsa(feat) {
+    sampleKsa(rings) {
       const pool = [];
       for (let i = 0; i < 9000 && pool.length < 900; i++) {
         const lon = 34 + Math.random() * 22, lat = 16 + Math.random() * 16.6;
-        if (window.d3.geoContains(feat, [lon, lat])) pool.push([lon, lat]);
+        const inside = rings.some(ring => {
+          let contained = false;
+          for (let j = 1; j < ring.length; j++) {
+            const [x1, y1] = ring[j - 1], [x2, y2] = ring[j];
+            if ((y1 > lat) !== (y2 > lat) && lon < x1 + (lat - y1) * (x2 - x1) / (y2 - y1)) contained = !contained;
+          }
+          return contained;
+        });
+        if (inside) pool.push([lon, lat]);
       }
       if (!pool.length) return;
       this.parts.forEach((q, i) => {
@@ -1060,17 +669,12 @@
         [0.525, 17.5, TAIF_TRACK[0], TAIF_TRACK[1], 0.50, 0.48, 1],
         [0.565, 20.0, TAIF_TRACK[0], TAIF_TRACK[1], 0.50, 0.48, 1],
         [0.595, 12.0, TAIF_TRACK[0], TAIF_TRACK[1], 0.50, 0.48, 1],
-        [0.620, 7.5, 43.1, 22.75, 0.50, 0.48, 1],
-        [0.650, 15.5, RIYADH_TRACK[0], RIYADH_TRACK[1], 0.50, 0.48, 1],
-        [0.690, 19.0, RIYADH_TRACK[0], RIYADH_TRACK[1], 0.50, 0.48, 1],
-        [0.715, 5.0, RIYADH_TRACK[0], RIYADH_TRACK[1], 0.50, 0.48, 0.9],
-        // One continuous westward orbit. The final longitude is the Saudi
-        // longitude minus 360deg, so the camera returns home without reversing.
-        [0.750, 0.50, 46.72, 24.69, 0.50, 0.48, 0.25],
-        [0.772, 0.48, -10.0, 20.0, 0.50, 0.48, 0.14],
-        [0.795, 0.46, -95.0, 15.0, 0.50, 0.48, 0.08],
-        [0.818, 0.44, -200.0, 18.0, 0.50, 0.48, 0.08],
-        [0.838, 0.43, -313.28, 24.69, 0.50, 0.48, 0.15],
+        [0.606, 8.0, 43.1, 22.75, 0.50, 0.46, 1],
+        [0.639, 16.0, RIYADH_TRACK[0], RIYADH_TRACK[1], 0.50, 0.46, 1],
+        [0.669, 17.0, RIYADH_TRACK[0], RIYADH_TRACK[1], 0.50, 0.46, 1],
+        [0.699, 1.1, RIYADH_TRACK[0], RIYADH_TRACK[1], 0.50, 0.40, 1],
+        [0.714, 0.34, RIYADH_TRACK[0], RIYADH_TRACK[1], 0.50, 0.40, 0.25],
+        [0.777, 0.31, RIYADH_TRACK[0] - 360, RIYADH_TRACK[1], 0.50, 0.40, 0.25],
         [0.860, 0.24, -313.28, 24.69, 0.50, 0.48, 0.0],
         [0.888, 0.14, -313.28, 24.69, 0.50, 0.48, 0.0]
       ];
@@ -1088,8 +692,8 @@
       const R = lp(1) * Math.min(this.W, this.H);
       return {
         R: R,
-        lon: lp(2) + mx * 6 * (1 - zoom * 0.7),
-        lat: Math.max(-70, Math.min(70, lp(3) - my * 5 * (1 - zoom * 0.8))),
+        lon: (this.reducedMotion.matches && p >= 0.714 ? RIYADH_TRACK[0] : lp(2)) + mx * 3 * (1 - zoom),
+        lat: Math.max(-70, Math.min(70, lp(3) - my * 2 * (1 - zoom))),
         cx: this.W * lp(4), cy: this.H * lp(5), zoom: zoom
       };
     }
@@ -1136,6 +740,21 @@
       ctx.stroke();
     }
 
+    buildGraticule() {
+      const grat = [];
+      for (let la = -60; la <= 60; la += 15) {
+        const line = [];
+        for (let lo = -180; lo <= 180; lo += 4) line.push([lo, la]);
+        grat.push(line);
+      }
+      for (let lo = -180; lo < 180; lo += 15) {
+        const line = [];
+        for (let la = -90; la <= 90; la += 4) line.push([lo, la]);
+        grat.push(line);
+      }
+      return grat;
+    }
+
     drawGlobe(cam, w, p) {
       const ctx = this.ctx, R = cam.R;
       ctx.save();
@@ -1151,18 +770,7 @@
         ctx.beginPath(); ctx.arc(cam.cx, cam.cy, R, 0, Math.PI * 2); ctx.stroke();
       }
 
-      const grat = [];
-      for (let la = -60; la <= 60; la += 15) {
-        const line = [];
-        for (let lo = -180; lo <= 180; lo += 4) line.push([lo, la]);
-        grat.push(line);
-      }
-      for (let lo = -180; lo < 180; lo += 15) {
-        const line = [];
-        for (let la = -90; la <= 90; la += 4) line.push([lo, la]);
-        grat.push(line);
-      }
-      this.strokeRings(grat, cam, 0.055 * w, 0.6);
+      this.strokeRings(this.graticule, cam, 0.055 * w, 0.6);
 
       if (this.geo) this.strokeRings(this.geo, cam, 0.26 * w, 0.85);
       if (this.ksaRings) {
@@ -1423,13 +1031,13 @@
     }
 
     drawArcs(cam, p, w) {
-      const aw = Math.max(0, Math.min(1, (p - 0.722) / 0.022)) * Math.max(0, Math.min(1, (0.852 - p) / 0.025));
+      const aw = this.smooth((p - 0.693) / 0.018) * this.smooth((0.818 - p) / 0.025) * w;
       if (aw < 0.01) return;
       const ctx = this.ctx, hub = RIYADH_TRACK, d = Math.PI / 180;
       const v0 = [Math.cos(hub[1] * d) * Math.cos(hub[0] * d), Math.cos(hub[1] * d) * Math.sin(hub[0] * d), Math.sin(hub[1] * d)];
       for (let c = 0; c < this.world.length; c++) {
         const city = this.world[c];
-        const prog = Math.max(0, Math.min(1, (p - 0.728 - c * 0.0022) / 0.062));
+        const prog = this.smooth((p - 0.697 - c * 0.0018) / 0.045);
         if (prog <= 0) continue;
         const v1 = [Math.cos(city[1] * d) * Math.cos(city[0] * d), Math.cos(city[1] * d) * Math.sin(city[0] * d), Math.sin(city[1] * d)];
         const dot = Math.max(-1, Math.min(1, v0[0] * v1[0] + v0[1] * v1[1] + v0[2] * v1[2]));

@@ -474,8 +474,31 @@
       *,*::before,*::after { animation-duration:.001ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.001ms!important; }
       .reveal { opacity:1; transform:none; }
     }
+    .story-race-link { display:inline-block; padding:12px 22px; margin-top:12px; color:#f4ddb0; border-bottom:1px solid #9b8358; text-decoration:none; font-weight:700; }
+    .story-race-link:focus-visible,.story-dot:focus-visible { outline:2px solid #f2ce76; outline-offset:3px; }
+    .story-act[data-act="4"] .story-kicker,.story-act[data-act="5"] .story-kicker,.story-act[data-act="6"] .story-kicker { direction:rtl; font-family:inherit; font-size:13px; letter-spacing:0; }
+    .story-act[data-act="4"] .story-copy { direction:rtl; text-align:start; }
+    @media (max-width:900px) {
+      .story-hud { display:none; }
+      .story-rail { display:flex; flex-direction:row; direction:rtl; justify-content:center; gap:0; inset:auto 0 max(6px,env(safe-area-inset-bottom)); transform:none; }
+      .story-dot { justify-content:center; width:min(11vw,44px); height:44px; }
+      .story-dot [data-lab] { display:none; }
+      .story-dot [data-tick] { max-width:24px; }
+    }
+    .edition-guide { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 36px; list-style:none; padding:0; }
+    .edition-guide li { display:flex; gap:16px; align-items:center; border-top:1px solid var(--border); padding-block:18px 0; }
+    .edition-guide img { width:clamp(58px,7vw,80px); height:auto; }
+    .edition-guide h4 { color:var(--paper); margin:0 0 6px; font-size:18px; }
+    .edition-guide p { color:var(--muted); line-height:1.8; font-size:14px; }
+    .visitor-visual { display:flex; flex-direction:column; justify-content:center; min-height:0; }
+    .visitor-visual img { min-height:0; height:auto; object-fit:contain; filter:none; }
+    .visitor-visual::after { display:none; }
+    .visitor-visual figcaption { position:static; padding:18px 24px; align-items:center; }
+    .visitor-visual figcaption b { max-width:none; font-size:clamp(16px,1.5vw,22px); }
+    @media(max-width:700px) { .edition-guide { grid-template-columns:1fr; gap:16px; } }
   </style>
   <link rel="stylesheet" href="race-simulator.css?v=20260906">
+  <link rel="stylesheet" href="race-editions.css">
   <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script>
   <script defer src="analytics.js?v=20260913"></script>
 </head>
@@ -518,10 +541,10 @@
       <div class="story-screens" data-opening-screens>
         <div class="story-act story-act--center" data-act="0" aria-label="المشهد الأول: الفكرة">
           <div class="story-copy">
-            <div class="story-kicker">LIVE AT THE RACECOURSE</div>
-            <h1 class="story-title">كل زائر يصبح<br>فارسًا للحظات</h1>
-            <p class="story-lead">لعبة سباق سعودية تحوّل الجمهور إلى فرسان، وتضع حماس المضمار بين أيديهم في لحظة.</p>
-            <div class="story-scroll-cue" aria-hidden="true"><span>SCROLL TO BEGIN</span><i></i></div>
+            <div class="story-kicker">RIYADH · 2026</div>
+            <h1 class="story-title">الرياض اليوم.<br>والسباق بين يديك.</h1>
+            <p class="story-lead">من مضمار الطائف إلى فصل الرياض، تدخل السباق من جوالك وتتابع خيلك على شاشة الميدان.</p>
+            <div class="story-scroll-cue" aria-hidden="true"><span>مرّر لاكتشاف الميدان</span><i></i></div>
           </div>
         </div>
 
@@ -529,59 +552,57 @@
           <div class="story-copy">
             <div class="story-kicker">01 — E-HORSE RACING</div>
             <h2 class="story-title">سباقات الخيل الإلكترونية</h2>
-            <p class="story-lead">سباق مباشر يجمع الجوالات والشاشة الكبرى في مضمار رقمي واحد، والفوز للأسرع.</p>
+            <p class="story-lead">من الجوال إلى مجسّم الخيل، اختر كيف تعيش السباق.</p>
           </div>
         </div>
 
-        <div class="story-act story-act--bottom-left" data-act="2" aria-label="المشهد الثالث: المسح والدخول">
-          <div class="story-copy">
-            <div class="story-kicker">02 — SCAN &amp; ENTER</div>
-            <h2 class="story-title">امسح الرمز وادخل فورًا</h2>
-            <p class="story-lead">امسح الرمز وادخل السباق فورًا؛ بلا تطبيق، وبلا انتظار، وبخطوة واحدة من جوالك.</p>
+        <div class="story-act edition-scene" data-act="2" aria-label="نسخ السباق الأربع">
+          <div class="edition-inner">
+            <h2 class="story-title">سباق واحد، أربع نسخ</h2>
+            <ul class="play-editions" aria-label="نسخ تجربة السباق">
+              <li><img src="images/editions/mode-0.webp" width="320" height="320" alt=""><span>الجوالات</span></li>
+              <li><img src="images/editions/mode-1.webp" width="320" height="320" alt=""><span>أذرع التحكم</span></li>
+              <li><img src="images/editions/mode-2.webp" width="320" height="320" alt=""><span>الواقع الافتراضي (VR)</span></li>
+              <li><img src="images/editions/mode-3.webp" width="320" height="320" alt=""><span>مجسّم الخيل</span></li>
+            </ul>
           </div>
         </div>
 
-        <div class="story-act story-act--bottom" data-act="3" aria-label="المشهد الرابع: اختيار الخيل">
+        <div class="story-act story-act--bottom" data-act="3" aria-label="المشهد الرابع: تجربة جديدة بهوية سعودية">
           <div class="story-copy">
-            <div class="story-kicker">03 — NAME YOUR HORSE</div>
-            <h2 class="story-title">اكتب اسمك واختر خيلك</h2>
-            <p class="story-lead">سمِّ خيلك، اختر هويتك، وانطلق لتظهر منافستك أمام جمهور الميدان على الشاشة الكبرى.</p>
-            <div class="story-stats" aria-label="إحصاءات الاختيار">
-              <div class="story-stat"><b>01</b><span>NAME</span></div>
-              <div class="story-stat"><b>08</b><span>HORSES</span></div>
-              <div class="story-stat"><b>01</b><span>STEP</span></div>
-            </div>
+            <h2 class="story-title">تجربة جديدة بهوية سعودية</h2>
+            <p class="story-lead">من رمال المضمار إلى ألوان المدرّجات، تحمل اللعبة تفاصيل الميادين السعودية إلى كل شوط.</p>
           </div>
         </div>
 
-        <div class="story-act story-act--bottom-left" data-act="4" aria-label="المشهد الخامس: في السعودية">
+        <div class="story-act story-act--bottom-left" data-act="4" aria-label="المشهد الخامس: البداية من الطائف">
           <div class="story-copy">
-            <div class="story-kicker">04 — IN SAUDI ARABIA</div>
-            <h2 class="story-title">في السعودية</h2>
-            <p class="story-lead">وُلدت اللعبة في السعودية، مستلهمةً هيبة الفروسية ومصممةً لجيل جديد من المنافسين.</p>
+            <div class="story-kicker">الطائف · نقطة البداية</div>
+            <h2 class="story-title">من هنا بدأ المضمار</h2>
+            <p class="story-lead">من انحناءة المضمار إلى ألوان المدرّجات، رسم ميدان الملك خالد بالطائف ملامح اللعبة.</p>
           </div>
         </div>
 
-        <div class="story-act story-act--bottom" data-act="5" aria-label="المشهد السادس: من الطائف إلى الرياض">
+        <div class="story-act story-act--bottom" data-act="5" aria-label="المشهد السادس: الرياض اليوم">
           <div class="story-copy">
-            <div class="story-kicker">05 — TAIF → RIYADH</div>
-            <h2 class="story-title">من الطائف إلى الرياض</h2>
-            <p class="story-lead">من الطائف إلى الرياض، تتحول أشهر ميادين المملكة إلى ساحات لعب رقمية حية.</p>
+            <div class="story-kicker">الرياض · الفصل الحالي</div>
+            <h2 class="story-title">موعدنا هنا، في الرياض</h2>
+            <p class="story-lead">اقترب من ميدان الملك عبدالعزيز. هنا نكتب الفصل الجديد من سباقات الخيل الإلكترونية.</p>
           </div>
         </div>
 
         <div class="story-act story-act--world" data-act="6" aria-label="المشهد السابع: إلى كل العالم">
           <div class="story-copy">
-            <div class="story-kicker">06 — TO THE WHOLE WORLD</div>
+            <div class="story-kicker">من الرياض · إلى العالم</div>
             <h2 class="story-title">إلى كل العالم</h2>
-            <p class="story-lead">طموح سعودي يصل إلى العالم: أن تصبح تجربة سباق الخيل الإلكترونية الأقوى والأكثر انتشارًا.</p>
+            <p class="story-lead">نطمح أن يجتمع فرسان من مدن بعيدة على مضمار واحد، في لعبة بدأت من ميدان سعودي.</p>
           </div>
         </div>
 
         <div class="story-act story-act--finale" data-act="7" aria-label="المشهد الثامن: هوية البطولة">
           <div class="story-finale-caption">
-            <b>لعبة سعودية. منافسة عالمية.</b>
-            <span>من المملكة تبدأ أقوى تجربة لسباقات الخيل الإلكترونية</span>
+            <b>الآن، دورك على المضمار.</b>
+            <a class="story-race-link" href="#simulator">جرّب شوطك الأول ←</a>
           </div>
         </div>
       </div>
@@ -589,11 +610,11 @@
       <div class="story-rail" data-rail aria-label="التنقل بين مشاهد الافتتاحية">
         <button class="story-dot" type="button" data-dot="0" aria-label="الفكرة"><span data-lab>IDEA</span><span data-tick></span></button>
         <button class="story-dot" type="button" data-dot="1" aria-label="شبكة السباق"><span data-lab>RACING</span><span data-tick></span></button>
-        <button class="story-dot" type="button" data-dot="2" aria-label="المسح والدخول"><span data-lab>SCAN</span><span data-tick></span></button>
-        <button class="story-dot" type="button" data-dot="3" aria-label="اختيار الخيل"><span data-lab>CHOOSE</span><span data-tick></span></button>
-        <button class="story-dot" type="button" data-dot="4" aria-label="في السعودية"><span data-lab>KSA</span><span data-tick></span></button>
-        <button class="story-dot" type="button" data-dot="5" aria-label="من الطائف إلى الرياض"><span data-lab>TAIF · RIYADH</span><span data-tick></span></button>
-        <button class="story-dot" type="button" data-dot="6" aria-label="إلى كل العالم"><span data-lab>WORLD</span><span data-tick></span></button>
+        <button class="story-dot" type="button" data-dot="2" aria-label="نسخ السباق الأربع"><span data-lab>النسخ الأربع</span><span data-tick></span></button>
+        <button class="story-dot" type="button" data-dot="3" aria-label="تجربة جديدة بهوية سعودية"><span data-lab>الهوية</span><span data-tick></span></button>
+        <button class="story-dot" type="button" data-dot="4" aria-label="البداية في الطائف"><span data-lab>الطائف</span><span data-tick></span></button>
+        <button class="story-dot" type="button" data-dot="5" aria-label="الرياض اليوم"><span data-lab>الرياض</span><span data-tick></span></button>
+        <button class="story-dot" type="button" data-dot="6" aria-label="إلى كل العالم"><span data-lab>العالم</span><span data-tick></span></button>
         <button class="story-dot" type="button" data-dot="7" aria-label="هوية البطولة"><span data-lab>FINALE</span><span data-tick></span></button>
       </div>
 
@@ -606,7 +627,7 @@
       <div class="story-venue" data-venue="taif" aria-hidden="true"><div><strong>ميدان الملك خالد للفروسية في الطائف</strong><span>KING KHALID RACECOURSE · TAIF</span></div></div>
       <div class="story-venue" data-venue="riyadh" aria-hidden="true"><div><strong>ميدان الملك عبدالعزيز للفروسية في الرياض</strong><span>KING ABDULAZIZ RACECOURSE · RIYADH</span></div></div>
       <div class="story-tip" data-tip aria-hidden="true"></div>
-      <div class="story-hud" aria-hidden="true"><span>08 ACTS · LIVE PARTICLE SYSTEM</span><span>SAUDI ARABIA · 2026</span></div>
+      <div class="story-hud" aria-hidden="true"><span>الطائف ← الرياض ← العالم</span><span>SAUDI ARABIA · 2026</span></div>
     </div>
   </header>
 
@@ -614,47 +635,35 @@
   <section id="visitor-guide" class="visitor-guide reveal" aria-labelledby="visitor-guide-title">
     <div class="visitor-overview">
       <div class="visitor-intro">
-        <div class="section-eyebrow">KING KHALID RACECOURSE · VISITOR FIELD GUIDE</div>
-        <h2 id="visitor-guide-title">الميدان كما لم تعشه من قبل</h2>
-        <p>في ميدان الملك خالد يلتقي السباق الحقيقي بتجربة رقمية تتزامن مع حماس المضمار لحظة بلحظة. صُممت اللعبة بأيدٍ سعودية لتحوّل كل زائر من متلقٍ إلى فارس، وتجمع الحضور الميداني والجمهور الرقمي في تجربة رياضية وتقنية وترفيهية واحدة.</p>
+        <div class="section-eyebrow">KING ABDULAZIZ RACECOURSE · RIYADH</div>
+        <h2 id="visitor-guide-title">ميدان الرياض داخل اللعبة</h2>
+        <p>في ميدان الملك عبدالعزيز للفروسية بالرياض، يلتقي الفرسان على المضمار الرقمي ويتابع الجمهور مجريات الشوط على الشاشة الكبرى.</p>
         <div class="visitor-signals" aria-label="أهم خصائص تجربة الزائر">
-          <span>دخول فوري بلا تطبيق</span>
-          <span>سباق مباشر من الجوال</span>
+          <span>أربع نسخ للسباق</span>
+          <span>تحكّم من الجوال أو داخل الميدان</span>
           <span>نتائج تظهر على الشاشة الكبرى</span>
         </div>
       </div>
 
       <figure class="visitor-visual">
-        <img src="images/cinematic/shot-17.webp" alt="فرس أصيل داخل النسخة الرقمية من ميدان الملك خالد في الطائف" loading="lazy" decoding="async">
+        <img src="images/riyadh-racecourse-horse.webp" alt="حصان عربي أمام مدرجات ميدان الملك عبدالعزيز بالرياض عند الغروب" loading="lazy" decoding="async">
         <figcaption>
-          <b>من أرض المضمار إلى يد كل زائر</b>
-          <span>REAL RACE · DIGITAL EXPERIENCE</span>
+          <b>ميدان الملك عبدالعزيز للفروسية</b>
+          <span>الرياض</span>
         </figcaption>
       </figure>
     </div>
 
     <div class="visitor-flow" aria-labelledby="visitor-flow-title">
       <div class="visitor-flow-head">
-        <h3 id="visitor-flow-title">ثلاث خطوات وتبدأ المنافسة</h3>
-        <p>مسار دخول خفيف وواضح، صُمم ليضع الزائر داخل السباق خلال لحظات ومن دون تنزيلات أو تجهيزات مسبقة.</p>
+        <h3 id="visitor-flow-title">كيف تخوض السباق؟</h3>
       </div>
-      <ol class="visitor-steps">
-        <li class="visitor-step">
-          <span class="visitor-step-num">01</span>
-          <h4>امسح رمز الدخول</h4>
-          <p>افتح بوابة التحدي مباشرة من هاتفك عبر رمز QR الظاهر في الميدان أو على الشاشة الكبرى.</p>
-        </li>
-        <li class="visitor-step">
-          <span class="visitor-step-num">02</span>
-          <h4>حدّد هوية خيلك</h4>
-          <p>اكتب اسمك واختر خيلك وهويتك البصرية لتظهر بصمتك أمام جمهور الميدان.</p>
-        </li>
-        <li class="visitor-step">
-          <span class="visitor-step-num">03</span>
-          <h4>تسابق على الهواء</h4>
-          <p>تحكّم بالسرعة والحواجز والطاقة، وتابع مركزك ونتيجتك حيًا على الشاشة العملاقة.</p>
-        </li>
-      </ol>
+      <ul class="edition-guide">
+        <li><img src="images/editions/mode-0.webp" alt="" width="80" height="80" loading="lazy"><div><h4>الجوالات</h4><p>امسح رمز الميدان، واختر خيلك من المتصفح. اضبط سرعته من جوالك وتابع مركزك على الشاشة الكبرى.</p></div></li>
+        <li><img src="images/editions/mode-1.webp" alt="" width="80" height="80" loading="lazy"><div><h4>أذرع التحكم</h4><p>أمسك ذراع التحكم وقُد خيلك بالأزرار بينما تتابع الشوط على الشاشة أمامك.</p></div></li>
+        <li><img src="images/editions/mode-2.webp" alt="" width="80" height="80" loading="lazy"><div><h4>الواقع الافتراضي (VR)</h4><p>ارتدِ النظارة لترى المضمار من منظور الفارس وتعيش اقتراب خط النهاية.</p></div></li>
+        <li><img src="images/editions/mode-3.webp" alt="" width="80" height="80" loading="lazy"><div><h4>مجسّم الخيل</h4><p>اعتلِ مجسّم الخيل لتخوض المحاكاة من السرج، وتابع تقدّمك على شاشة السباق.</p></div></li>
+      </ul>
     </div>
 
     <div class="visitor-capabilities" aria-labelledby="visitor-capabilities-title">
@@ -879,9 +888,7 @@
     </div>
   </footer>
 
-  <script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js" crossorigin="anonymous"></script>
-  <script src="saheel-hero-engine.js"></script>
+  <script src="saheel-hero-engine.js?v=editions-1"></script>
   <script src="race-simulator.js?v=20260906"></script>
   <script>
     window.SAHEEL_CFG = { count: 2800, links: true };
