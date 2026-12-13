@@ -10,7 +10,7 @@
   <meta property="og:title" content="ملف الرعاية الرسمي — سباقات الخيل الإلكترونية 2026">
   <meta property="og:description" content="عرض تنفيذي مختصر يوضح تجربة سباقات الخيل الإلكترونية، حجم التفعيل، وباقات الشراكة.">
   <meta property="og:image" content="images/champion-racing.jpg">
-  <title>الرعايات وتأجير المساحات | سباقات الخيل الإلكترونية في الرياض</title>
+  <title>الرعاية والشراكات ومساحات الأنشطة التجارية | سباقات الخيل الإلكترونية في الرياض</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="alternate icon" type="image/x-icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -548,7 +548,7 @@
     .footer-controls button:disabled { opacity:.28; cursor:not-allowed; transform:none; }
     .footer-note { position:fixed; bottom:26px; right:var(--edge); z-index:13; font:500 8px/1 "IBM Plex Mono",monospace; letter-spacing:.16em; color:rgba(245,233,210,.32); direction:ltr; }
     .scene-readout { position:fixed; left:50%; bottom:26px; z-index:13; transform:translateX(-50%); font:600 8px/1 "IBM Plex Mono",monospace; letter-spacing:.18em; color:rgba(233,188,92,.52); direction:ltr; }
-    .scroll-space { height:600vh; min-height:600dvh; position:relative; z-index:-1; pointer-events:none; }
+    .scroll-space { height:calc(100vh * var(--pages,1)); min-height:calc(100dvh * var(--pages,1)); position:relative; z-index:-1; pointer-events:none; }
 
     .scene-map { position:fixed; inset:0; z-index:40; display:grid; place-items:center; padding:clamp(18px,5vw,70px); background:rgba(3,3,2,.82); backdrop-filter:blur(20px) saturate(115%); opacity:0; visibility:hidden; transition:opacity .25s var(--ease), visibility .25s; }
     .scene-map.open { opacity:1; visibility:visible; }
@@ -715,13 +715,13 @@
       .scene { position:relative; display:flex!important; opacity:1!important; transform:none!important; width:100vw; height:100vh; page-break-after:always; background:var(--ink); }
     }
   </style>
-  <link rel="stylesheet" href="sponsorship-refinement.css">
+  <link rel="stylesheet" href="sponsorship-refinement.css?v=paths-2">
   <link rel="stylesheet" href="race-editions.css">
   <link rel="stylesheet" href="booth-viewer.css">
   <script type="module" src="booth-viewer.js"></script>
   <script defer src="analytics.js?v=20260913"></script>
 </head>
-<body>
+<body data-path="start">
   <a class="skip-link" href="#scenes">تجاوز إلى العرض</a>
   <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
 
@@ -737,25 +737,48 @@
           <span class="brand-en">ELECTRONIC HORSE RACING</span>
         </span>
       </a>
-      <div class="mast-title">OFFICIAL SPONSORSHIP PROPOSAL · 2026</div>
+      <nav class="path-switch" aria-label="التبديل بين العروض">
+        <a href="#sponsorship">الرعاية والشراكات</a>
+        <a href="#booths">مساحات الأنشطة التجارية</a>
+      </nav>
       <div class="deck-actions">
+        <a class="back-to-start" href="#start"><span aria-hidden="true">↩</span> الخيارات</a>
         <button class="utility-btn" type="button" id="mapTop" aria-label="فتح فهرس المشاهد" title="فهرس المشاهد">⊞</button>
-        <button class="utility-btn" type="button" id="printTop" aria-label="طباعة ملف الرعاية أو حفظه PDF" title="طباعة / حفظ PDF">⎙</button>
+        <button class="utility-btn" type="button" id="printTop" aria-label="طباعة العرض أو حفظه PDF" title="طباعة / حفظ PDF">⎙</button>
         <a href="index.html" class="home-link"><span>بوابة البطولة</span> ↗</a>
-        <div class="counter"><b id="pageNow">01</b> / <span id="pageTotal">06</span></div>
+        <div class="counter"><b id="pageNow">01</b> / <span id="pageTotal">01</span></div>
       </div>
     </header>
 
     <nav class="rail" id="rail" aria-label="التنقل بين صفحات العرض"></nav>
 
-    <div class="scenes" id="scenes" aria-live="polite">
-      
+    <div class="scenes" tabindex="-1" id="scenes" aria-live="polite">
+
       <section class="scene cover" data-label="COVER">
         <div class="scene-inner">
-          <div class="cover-copy"><div class="eyebrow">E-HORSE · الرياض</div>
-<h1><span class="title-small">الرعايات والمساحات التجارية</span>خلف خط النهاية تبدأ الحكاية</h1>
+          <div class="cover-copy"><div class="eyebrow">E-HORSE · سمر الميدان</div>
+<h1><span class="title-small">الرعاية والشراكات ومساحات الأنشطة التجارية</span>خلف خط النهاية <br>تبدأ الحكاية</h1>
 <p class="lead">سباقات الخيل الإلكترونية في «سمر الميدان»</p>
-<p class="cover-description">ميدان الملك عبدالعزيز للفروسية · الرياض</p></div>
+<p class="cover-description">ميدان الملك عبدالعزيز للفروسية · الرياض</p>
+            <nav class="path-choices" aria-label="اختر نوع المشاركة">
+              <a href="#sponsorship">
+                <svg class="choice-icon" width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M13 6h22v8c0 10-5 15-11 15s-11-5-11-15V6ZM13 10H6v3c0 6 4 10 10 10m19-13h7v3c0 6-4 10-10 10M22 29v5l-3 4m7-9v5l3 4M15 42v-4h18v4H15Z"/>
+                  <path d="m24 11 1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6Z" fill="currentColor" stroke="none"/>
+                </svg>
+                <span><strong>الرعاية والشراكات</strong><small>باقات الرعاية ومزايا كل باقة</small></span>
+                <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19"/><path d="M29 20H11m7-7-7 7 7 7"/></svg>
+              </a>
+              <a href="#booths">
+                <svg class="choice-icon" width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M7 42V15h34v27H7ZM5 7h38v8H5zM12 20h24v17H12zM12 30h24M17 30v7m14-7v7M9 11h30M3 42h42"/>
+                  <path d="M20 20v3m8-3v3m-10 0h4m4 0h4"/>
+                </svg>
+                <span><strong>مساحات الأنشطة التجارية</strong><small>أسعار البوثات ومخطط الموقع ثلاثي الأبعاد</small></span>
+                <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19"/><path d="M29 20H11m7-7-7 7 7 7"/></svg>
+              </a>
+            </nav>
+          </div>
         </div>
       </section>
 
@@ -786,7 +809,8 @@
               <h2>أمسيات سمر الميدان</h2>
               <p class="lead">من ١٨ ديسمبر ٢٠٢٦ إلى ٩ فبراير ٢٠٢٧</p>
               <p class="offer-detail">دخول الزوّار يوميًا من الساعة ٨ مساءً.</p>
-              <p class="offer-detail">الأنشطة المستهدفة تشمل القهوة والوجبات السريعة والخفيفة والملابس الشتوية والهدايا والعقارات.</p>
+              <p class="offer-detail" data-copy="booths start">الأنشطة المستهدفة تشمل القهوة والوجبات السريعة والخفيفة والملابس الشتوية والهدايا والعقارات.</p>
+              <p class="offer-detail" data-copy="sponsorship">تقع منطقة السباقات الإلكترونية خلف خط النهاية، مقابل المنصة الرئيسية في ميدان الملك عبدالعزيز للفروسية بالرياض.</p>
             </div>
             <figure><img src="images/booths/arrival.jpg" alt="ممر المشاة أمام جناح السباقات والبوثات حوله"><figcaption>تصوّر معماري توضيحي للواجهات والممرات</figcaption></figure>
           </div>
@@ -795,7 +819,7 @@
 
       <section class="scene " data-label="SPONSORSHIP">
         <div class="scene-inner">
-          <h2>رعاية المنطقة أو اللعبة أو الفواصل</h2><p class="lead">تمتد الرعاية طوال فترة التشغيل.</p>
+          <h2>رعاية المنطقة أو اللعبة أو الفواصل</h2><p class="lead">تمتد الرعاية من ١٨ ديسمبر ٢٠٢٦ إلى ٩ فبراير ٢٠٢٧.</p>
 <div class="package-grid"><article class="package-card featured"><h3>الراعي الاستراتيجي</h3><p class="package-subtitle">راعي اللقب · راعٍ واحد</p><div class="package-price"><strong>90,000</strong><span>ريال</span></div><ul class="clean"><li>تسمية المنطقة باسم الراعي وبوث كبير مجاني (٣ × ٣ م).</li><li>شعار وإعلان فيديو على الشاشة.</li><li>الشعار الرئيسي على البوابة.</li></ul></article>
 <article class="package-card"><h3>الراعي الذهبي</h3><p class="package-subtitle">راعي اللعبة · راعٍ واحد</p><div class="package-price"><strong>55,000</strong><span>ريال</span></div><ul class="clean"><li>هوية الراعي على مجسّمات الخيل ومنصات اللعب، وبوث صغير مجاني.</li><li>إعلان فيديو أثناء التحديات.</li><li>رعاية الجوائز اليومية.</li></ul></article>
 <article class="package-card"><h3>الراعي المشارك</h3><p class="package-subtitle">راعيان كحد أقصى</p><div class="package-price"><strong>30,000</strong><span>ريال</span></div><ul class="clean"><li>شعار على الشاشة في الفواصل.</li><li>شعار على البوابة ولوحة الرعاة.</li><li>توزيع عينات تعريفية.</li></ul></article></div>
@@ -809,7 +833,7 @@
             <div>
               <h2>أسعار تأجير البوثات</h2>
               <table class="offer-table" id="rentals">
-                <caption>الإيجار بالريال السعودي</caption>
+                <caption>الإيجار بالريال السعودي · ١٨ ديسمبر ٢٠٢٦ إلى ٩ فبراير ٢٠٢٧</caption>
                 <thead><tr><th scope="col">الفئة</th><th scope="col">كامل المدة</th><th scope="col">نصف المدة</th></tr></thead>
                 <tbody>
                   <tr data-tier="A"><th scope="row">الكبيرة <bdi>A</bdi><small>٤ بوثات · ٣ × ٣ م</small></th><td>30,000</td><td>16,500</td></tr>
@@ -830,7 +854,11 @@
 
       <section class="scene hero-center closing-scene" data-label="CONTACT">
         <div class="scene-inner">
-          <h2>احجز موقعك خلف خط النهاية</h2><p class="lead">للاستفسار عن رعاية أو استئجار بوث، تواصل مع إدارة المبيعات والرعايات.</p>
+          <h2 data-copy="start booths">احجز موقعك خلف خط النهاية</h2>
+          <h2 data-copy="sponsorship">اختر باقة رعايتك</h2>
+          <p class="lead" data-copy="sponsorship">تواصل مع فريق الرعاية لمناقشة الباقة وحقوق ظهور علامتك.</p>
+          <p class="lead" data-copy="booths">حدّد رقم البوث ومدة الإيجار، وتواصل معنا للاستفسار عن التوافر والحجز.</p>
+          <p class="lead" data-copy="start">للاستفسار عن رعاية أو استئجار بوث، تواصل مع إدارة المبيعات والرعايات.</p>
 <div class="closing-contact"><a href="tel:0537870530">0537870530</a><a href="tel:0566186136">0566186136</a><a href="https://wa.me/966537870530">واتساب</a><a href="mailto:ehorseracesa@gmail.com">ehorseracesa@gmail.com</a></div>
 <p class="closing-brand">نسج وشّى | سباقات الخيل الإلكترونية <small dir="ltr">@ehorseracesa</small></p>
         </div>
@@ -852,7 +880,7 @@
     <div class="scene-map-panel" role="dialog" aria-modal="true" aria-labelledby="sceneMapTitle">
       <div class="scene-map-head">
         <div>
-          <div class="eyebrow">6 SCENES · QUICK NAVIGATION</div>
+          <div class="eyebrow">QUICK NAVIGATION</div>
           <h2 id="sceneMapTitle">فهرس ملف الرعاية</h2>
         </div>
         <button class="scene-map-close" id="sceneMapClose" type="button" aria-label="إغلاق الفهرس">×</button>
@@ -896,10 +924,18 @@
   (() => {
     "use strict";
     const GOLD = [202,178,131];
-    const scenes = [...document.querySelectorAll(".scene")];
+    const allScenes = [...document.querySelectorAll(".scene")];
+    const byLabel = new Map(allScenes.map(scene => [scene.dataset.label, scene]));
+    const paths = {
+      start: ["COVER"],
+      sponsorship: ["SPONSORSHIP", "PROGRAMME", "CONTACT"],
+      booths: ["BOOTHS", "THE ZONE", "PROGRAMME", "CONTACT"]
+    };
+    let scenes = [], sceneTitles = [], motionPresets = [], dots = [], mapItems = [];
+    let currentPath = "";
     // Particle presets belong to the original scene designs, independent of slide order.
-    const motionPresets = scenes.map(scene => ({COVER:0, "THE ZONE":1, PROGRAMME:3, SPONSORSHIP:4, BOOTHS:5, CONTACT:6})[scene.dataset.label]);
-    const sceneTitles = ["الرعايات والمساحات", "موقع المنطقة", "برنامج التشغيل", "باقات الرعاية", "إيجار البوثات", "التواصل والحجز"];
+    const presets = {COVER:0, "THE ZONE":1, PROGRAMME:3, SPONSORSHIP:4, BOOTHS:5, CONTACT:6};
+    const titles = {COVER:"خيارات المشاركة", "THE ZONE":"موقع المنطقة", PROGRAMME:"برنامج التشغيل", SPONSORSHIP:"باقات الرعاية", BOOTHS:"إيجار البوثات", CONTACT:"التواصل"};
     const rail = document.getElementById("rail");
     const pageNow = document.getElementById("pageNow");
     const pageTotal = document.getElementById("pageTotal");
@@ -916,13 +952,14 @@
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mobileQuery = matchMedia("(max-width: 1100px)");
     let mobile = mobileQuery.matches;
-    const count = reduced ? 140 : (mobile ? 680 : 1320);
+    const particleCount = () => reduced ? 140 : (mobile ? 680 : 1320);
 
-    if (pageTotal) pageTotal.textContent = String(scenes.length).padStart(2,"0");
+    const scrollSpace = document.querySelector(".scroll-space");
 
     let targetProgress = 0, progress = 0, mobileScene = 0, activeSceneIndex = -1;
 
     function syncScroll() {
+      if (currentPath === "start") return;
       if (mobile) {
         targetProgress = mobileScene / Math.max(1, scenes.length - 1);
         return;
@@ -937,6 +974,7 @@
     mobileQuery.addEventListener("change", event => {
       const current = Math.max(0, activeSceneIndex);
       mobile = event.matches;
+      if (horse.parts.length !== particleCount()) horse.resize();
       mobileScene = current;
       progress = targetProgress = current / Math.max(1, scenes.length - 1);
       if (!mobile) window.scrollTo({top: progress * (document.documentElement.scrollHeight - window.innerHeight), behavior:"instant"});
@@ -958,6 +996,7 @@
     if (nextBtn) nextBtn.addEventListener("click", () => jump(Math.round(progress * (scenes.length - 1)) + 1));
 
     function openSceneMap(trigger) {
+      if (currentPath === "start") return;
       mapOpen = true;
       mapReturnFocus = trigger || document.activeElement;
       sceneMap.classList.add("open");
@@ -995,6 +1034,8 @@
         }
         return;
       }
+      if (currentPath === "start") return;
+      if (e.key === "Escape") { location.hash = "start"; return; }
       if (e.key === " " && e.target.closest("button, a")) return;
       const cur = Math.round(progress * (scenes.length - 1));
       if (e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "PageDown" || e.key === " ") {
@@ -1013,7 +1054,7 @@
     let touchStartY = 0, touchStartX = 0;
     window.addEventListener("touchstart", e => { touchStartY = e.touches[0].clientY; touchStartX = e.touches[0].clientX; }, { passive: true });
     window.addEventListener("touchend", e => {
-      if (mapOpen || document.getElementById("boothTour").open) return;
+      if (currentPath === "start" || mapOpen || document.getElementById("boothTour").open) return;
       const diff = touchStartY - e.changedTouches[0].clientY;
       const diffX = touchStartX - e.changedTouches[0].clientX;
       const cur = Math.round(progress * (scenes.length - 1));
@@ -1024,44 +1065,103 @@
       }
     }, { passive: true });
 
-    if (rail) {
-      rail.innerHTML = "";
-      scenes.forEach((sc, i) => {
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.className = "dot" + (i === 0 ? " active" : "");
-        dot.setAttribute("aria-label", `الانتقال إلى ${sceneTitles[i]}`);
-        dot.title = sceneTitles[i];
-        const label = document.createElement("span");
-        label.className = "label";
-        label.textContent = String(i + 1).padStart(2, "0");
-        const tick = document.createElement("span");
-        tick.className = "tick";
-        tick.setAttribute("aria-hidden", "true");
-        dot.append(label, tick);
-        dot.addEventListener("click", () => jump(i));
-        rail.appendChild(dot);
-      });
+    function buildNavigation() {
+      sceneMapGrid.replaceChildren();
+      if (rail) {
+        rail.innerHTML = "";
+        scenes.forEach((sc, i) => {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "dot" + (i === 0 ? " active" : "");
+          dot.setAttribute("aria-label", `الانتقال إلى ${sceneTitles[i]}`);
+          dot.title = sceneTitles[i];
+          const label = document.createElement("span");
+          label.className = "label";
+          label.textContent = String(i + 1).padStart(2, "0");
+          const tick = document.createElement("span");
+          tick.className = "tick";
+          tick.setAttribute("aria-hidden", "true");
+          dot.append(label, tick);
+          dot.addEventListener("click", () => jump(i));
+          rail.appendChild(dot);
+        });
+      }
+
+      if (sceneMapGrid) {
+        scenes.forEach((scene, i) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.setAttribute("aria-label", `الانتقال إلى المشهد ${i + 1}: ${sceneTitles[i]}`);
+          button.innerHTML = `<b>${String(i + 1).padStart(2, "0")} · ${scene.dataset.label || "SCENE"}</b><span>${sceneTitles[i]}</span>`;
+          button.addEventListener("click", () => { closeSceneMap(); jump(i); });
+          sceneMapGrid.appendChild(button);
+        });
+      }
+
+      dots = [...rail.children];
+      mapItems = [...sceneMapGrid.children];
     }
 
-    if (sceneMapGrid) {
-      scenes.forEach((scene, i) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.setAttribute("aria-label", `الانتقال إلى المشهد ${i + 1}: ${sceneTitles[i]}`);
-        button.innerHTML = `<b>${String(i + 1).padStart(2, "0")} · ${scene.dataset.label || "SCENE"}</b><span>${sceneTitles[i]}</span>`;
-        button.addEventListener("click", () => { closeSceneMap(); jump(i); });
-        sceneMapGrid.appendChild(button);
-      });
+    function selectPath() {
+      const fragment = location.hash.slice(1);
+      const path = Object.hasOwn(paths,fragment) ? fragment : "start";
+      if (currentPath === path) return;
+      if (mapOpen) closeSceneMap();
+      document.getElementById("boothTour").close();
+      const previous = currentPath;
+      currentPath = path;
+      document.body.dataset.path = path;
+      const atStart = path === "start";
+      const labels = paths[path];
+      scenes = labels.map(label => byLabel.get(label));
+      sceneTitles = labels.map(label => titles[label]);
+      const cover = byLabel.get("COVER");
+      document.getElementById("scenes").append(...(atStart ? allScenes : [cover, ...scenes]));
+      motionPresets = labels.map(label => presets[label]);
+      for (const scene of allScenes) {
+        scene.hidden = !scenes.includes(scene);
+        scene.inert = true;
+        scene.classList.remove("active");
+        scene.setAttribute("aria-hidden","true");
+        scene.style.opacity = "0";
+        scene.scrollTop = 0;
+      }
+      for (const copy of document.querySelectorAll("[data-copy]")) {
+        copy.hidden = !copy.dataset.copy.split(" ").includes(path);
+      }
+      for (const link of document.querySelectorAll(".path-switch a")) {
+        if (link.hash === "#" + path) link.setAttribute("aria-current","page");
+        else link.removeAttribute("aria-current");
+      }
+      const pathName = atStart ? titles.COVER : document.querySelector(".path-switch [aria-current]").textContent;
+      cover.querySelector(".title-small").textContent = atStart ? "الرعاية والشراكات ومساحات الأنشطة التجارية" : pathName;
+      document.getElementById("sceneMapTitle").textContent = pathName;
+      sceneMap.setAttribute("aria-label","فهرس " + pathName);
+      pageTotal.textContent = String(scenes.length).padStart(2,"0");
+      scrollSpace.style.setProperty("--pages",scenes.length);
+      activeSceneIndex = -1;
+      mobileScene = targetProgress = progress = 0;
+      window.scrollTo({top:0,behavior:"instant"});
+      buildNavigation();
+      setActive(0);
+      scenes[0].style.opacity = "1";
+      scenes[0].style.transform = "none";
+      if (previous) {
+        horse.safeScene = -1;
+        if (atStart) horse.snapToHorse();
+        if (atStart) document.querySelector('.path-choices a[href="#'+previous+'"]').focus({preventScroll:true});
+        else {
+          const heading = scenes[0].querySelector("h2");
+          heading.tabIndex = -1;
+          heading.focus({preventScroll:true});
+        }
+      }
     }
-
-    const dots = rail ? [...rail.querySelectorAll(".dot")] : [];
-    const mapItems = sceneMapGrid ? [...sceneMapGrid.querySelectorAll("button")] : [];
     function setActive(idx) {
       if (idx !== activeSceneIndex) {
         if (mobile && scenes[idx]) scenes[idx].scrollTop = 0;
         activeSceneIndex = idx;
-        stage.dataset.scene = String(idx);
+        stage.dataset.scene = String(motionPresets[idx]);
         scenes.forEach((scene, i) => {
           scene.inert = i !== idx;
           scene.setAttribute("aria-hidden", String(i !== idx));
@@ -1108,13 +1208,19 @@
         return s;
       }
       resize() {
+        mobile = mobileQuery.matches;
         this.W = this.c.width = window.innerWidth;
         this.H = this.c.height = window.innerHeight;
         this.safeScene = -1;
         this.init();
+        if (this.horseAssetPts) {
+          this.horseLinks = this.buildHorseLinks(this.horseAssetPts);
+          this.snapToHorse();
+        }
       }
       init() {
         this.parts = []; this.seed = 101;
+        const count = particleCount();
         for (let i = 0; i < count; i++) {
           this.parts.push({
             x: this.random() * this.W, y: this.random() * this.H,
@@ -1224,8 +1330,9 @@
             this.horseAssetPts = sampled;
             this.horseLinks = this.buildHorseLinks(sampled);
             this.snapToHorse();
-          }
+          } else this.logoFailed = true;
         };
+        image.onerror = () => { this.logoFailed = true; };
         image.src = "images/saheel-network-logo.png";
       }
       sampleHorseAsset(image) {
@@ -1283,7 +1390,7 @@
         return pts;
       }
       buildHorseLinks(points) {
-        const used=Math.min(count,points.length),cell=.045,grid=new Map(),links=[];
+        const used=Math.min(this.parts.length,points.length),cell=.045,grid=new Map(),links=[];
         const key=(x,y)=>`${x}:${y}`;
         for(let i=0;i<used;i++){
           const p=points[i],gx=Math.floor(p.x/cell),gy=Math.floor(p.y/cell),k=key(gx,gy);
@@ -1366,14 +1473,14 @@
       horseLayout(variant=0) {
         const final = variant === 2, sponsor = variant === 1;
         const landscape=mobile&&this.W>this.H;
-        const widthFactor = landscape ? (final ? .34 : (sponsor ? .32 : .42)) : (final ? (mobile ? .68 : .34) : (sponsor ? (mobile ? .66 : .31) : (mobile ? .8 : .5)));
+        const widthFactor = landscape ? (final ? .34 : (sponsor ? .32 : .42)) : (final ? (mobile ? .68 : .34) : (sponsor ? (mobile ? .66 : .31) : (mobile ? .8 : .435)));
         const heightFactor = final ? (mobile ? .48 : .48) : (sponsor ? (mobile ? .45 : .54) : (mobile ? .34 : .68));
         const scale = Math.min(
           this.W * widthFactor,
           this.H * heightFactor
         );
-        const cx = landscape ? (final ? .18 : (sponsor ? .18 : .27)) : (mobile ? .5 : (final ? .18 : (sponsor ? .18 : .28)));
-        const cy = landscape ? .5 : (mobile ? (final ? .25 : .22) : (final ? .62 : (sponsor ? .62 : .53)));
+        const cx = landscape ? (final ? .18 : (sponsor ? .18 : .235)) : (mobile ? .5 : (final ? .18 : (sponsor ? .18 : .245)));
+        const cy = landscape ? .5 : (mobile ? (final ? .25 : .247) : (final ? .62 : (sponsor ? .62 : .53)));
         return {scale,cx,cy};
       }
       horse(q,k,variant=0) {
@@ -1399,7 +1506,7 @@
         const {scale,cx,cy}=this.horseLayout(variant),height=scale*this.horseAspect;
         const visibility=horseA?1-blend:blend;
         const ctx=this.ctx;
-        ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=(mobile?.075:.07)*visibility;
+        ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=(activeScene===0 ? .12 : .07)*visibility;
         ctx.drawImage(this.horseGhost,this.W*cx-scale/2,this.H*cy-height/2,scale,height);
         ctx.restore();
       }
@@ -1408,7 +1515,7 @@
         if(scene===0)return this.horse(q,k,0);
         if(scene===4)return this.horse(q,k,1);
         if(scene===6)return this.horse(q,k,2);
-        
+
         // Scene 1: Championship circle
         if(scene===1){const r=Math.min(W,H)*(.15+q.rx*.28);return{x:W*.68+Math.cos(a+t*.09)*r,y:H*.48+Math.sin(a+t*.09)*r*.5,a:.12+q.s*.34,size:.4};}
         // Scene 2: 4 Pillars
@@ -1441,7 +1548,7 @@
         if(scene===16){const r=Math.min(W,H)*(.24+q.ry*.06);return{x:W*.5+Math.cos(a+t*.09)*r,y:H*.48+Math.sin(a+t*.09)*r*.6,a:.1+q.s*.35,size:.42};}
         // Scene 17: Commitments (subtle ambient flank particles)
         if(scene===17){const side=k%2?-.38:.38;return{x:W*(.5+side)+(q.rx-.5)*W*.14,y:H*.5+(q.ry-.5)*H*.55,a:.06+q.s*.18,size:.35};}
-        
+
         // Default
         const side=k%2?-.24:.24;return{x:W*(.5+side)+(q.rx-.5)*W*.22,y:H*.5+(q.ry-.5)*H*.56,a:.1+q.s*.3,size:.4};
       }
@@ -1451,8 +1558,10 @@
         const now=performance.now();
         if(this.safeScene!==scene||now-this.safeStamp>240)this.refreshSafeZones(scene);
         scene=motionPresets[scene];nextScene=motionPresets[nextScene];
+        if (scene===0 && !this.horseAssetPts && !this.logoFailed) return;
         const ctx=this.ctx; ctx.globalCompositeOperation="source-over";ctx.fillStyle="rgba(5,5,4,.36)";ctx.fillRect(0,0,this.W,this.H);ctx.globalCompositeOperation="lighter";
         this.ripples=this.ripples.filter(r=>now-r.start<1200);
+        const dotScale = scene===0 ? Math.max(2.6, Math.min(5.4, this.horseLayout().scale / 94)) : 5.4;
         const horseA=scene===0||scene===4||scene===6,horseB=nextScene===0||nextScene===4||nextScene===6;
         const horseStrength=(horseA?1:0)*(1-blend)+(horseB?1:0)*blend;
         this.drawHorseGhost(scene,nextScene,blend,horseStrength);
@@ -1468,7 +1577,6 @@
           q.px=q.x;q.py=q.y;q.x+=(tx-q.x)*q.k;q.y+=(ty-q.y)*q.k;
           if(!this.isClear(q.x,q.y))continue;
           if(mobile&&!horseA&&!horseB&&k%2)continue;
-          const dotScale=mobile&&horseStrength>.4?6.15:5.4;
           const s=Math.max(.7,size*q.size)*dotScale;ctx.globalAlpha=Math.min(1,alpha);ctx.drawImage(this.sprite,q.x-s/2,q.y-s/2,s,s);
           const vx=q.x-q.px,vy=q.y-q.py;if(!(mobile&&horseStrength>.4)&&vx*vx+vy*vy>38&&this.isClear(q.px,q.py)){ctx.strokeStyle=`rgba(${GOLD.join(",")},${Math.min(.22,alpha*.3)})`;ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(q.px,q.py);ctx.lineTo(q.x,q.y);ctx.stroke();}
         }
@@ -1488,6 +1596,16 @@
       }
     }
 
+    history.scrollRestoration = "manual";
+    window.addEventListener("hashchange",selectPath);
+    document.querySelector(".path-switch").addEventListener("click", event => {
+      if (event.target.closest("a[aria-current]")) {
+        event.preventDefault();
+        scenes[0].scrollTop = 0;
+        jump(0);
+      }
+    });
+    selectPath();
     const horse = new ParticleHorse(document.getElementById("field"));
     let last=performance.now();
     function frame(now) {
@@ -1510,8 +1628,7 @@
       requestAnimationFrame(frame);
     }
     syncScroll(); setActive(0); requestAnimationFrame(frame);
-    if (location.hash === "#booths") jump(scenes.findIndex(scene => scene.dataset.label === "BOOTHS"),true);
-    window.EquestrianSponsorship = { jump, scenes, horse };
+    window.EquestrianSponsorship = { jump, get scenes() { return scenes; }, horse };
   })();
   </script>
 </body>
