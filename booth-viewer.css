@@ -33,10 +33,8 @@ body:has(#boothTour[open]) { overflow:hidden; }
 .tour-panel { display:flex; flex-direction:column; justify-content:center; gap:28px; padding:24px; overflow:auto; border-inline-end:1px solid var(--line); }
 .tour-panel h3 { font-size:24px; color:var(--gold-light); }
 .tour-panel p { font-size:16px; }
-#tourPrice { display:flex; justify-content:space-between; gap:14px; margin-top:16px; }
+#tourPrice { margin-top:16px; }
 #tourPrice:empty { display:none; }
-#tourPrice span { font-size:14px; color:var(--muted); }
-#tourPrice strong { display:block; color:var(--paper); font-size:23px; }
 .tour-picker > div { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
 #tierB { margin-top:8px; }
 #boothTour .tour-picker button { padding:4px; font:600 15px/1.4 monospace; }
@@ -56,8 +54,7 @@ body:has(#boothTour[open]) { overflow:hidden; }
  .tour-panel { gap:12px; padding:15px 18px max(15px,env(safe-area-inset-bottom)); }
  .tour-panel h3 { font-size:20px; margin-bottom:4px; }
  .tour-panel p { font-size:14px; }
- #tourPrice { margin-top:6px; justify-content:flex-start; gap:24px; }
- #tourPrice strong { font-size:19px; display:inline; margin-inline-start:7px; }
+
  .tour-picker > div { grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
  #tierA { grid-template-columns:repeat(4,minmax(0,1fr)); }
  #boothTour .tour-tools button { font-size:13px; padding:4px 9px; }
@@ -84,3 +81,59 @@ body:has(#boothTour[open]) { overflow:hidden; }
  .tour-shell { grid-template-rows:auto minmax(284px,1fr) auto; }
  #boothTour .tour-tools button { min-height:34px; }
 }
+
+/* Rental pricing & availability */
+#rentals td { white-space:nowrap; font-size:clamp(15px,1.23vw,19px); text-align:end; }
+#rentals td bdi { font-size:clamp(19px,2vw,30px); margin-inline:3px; }
+#rentals caption { margin-bottom:0; }
+.tour-open[hidden],#boothTour [hidden],#booking [hidden] { display:none!important; }
+.tour-shell { grid-template-rows:auto minmax(0,1fr); }
+.tour-panel { justify-content:safe center; gap:18px; }
+.tour-heading { display:flex; justify-content:space-between; align-items:center; }
+.tour-heading h3 { margin:0; }
+#tourStatus { color:#a3dbb2; font-size:14px; }
+#tourStatus::before { content:''; display:inline-block; background:currentColor; width:7px; height:7px; border-radius:50%; margin-inline-end:6px; }
+#tourStatus.booked { color:#ffb6a3; }
+#tourDetails,.tour-panel .tour-note { margin:0; }
+#tourPrice { color:var(--gold-light); font-weight:600; font-size:20px; margin-top:6px; }
+#availabilityNote { color:var(--paper); font-size:14px; margin:0; }
+#retryStatus { margin-top:8px; }
+#boothTour .tour-picker button.booked { position:relative; background:#361c1a; border-color:#955e50!important; color:#ffc5b4; line-height:1; }
+#boothTour .tour-picker button.booked::after { content:'محجوز'; display:block; font:500 10px/1.35 'IBM Plex Sans Arabic',Arial,sans-serif; }
+#boothTour .tour-picker button.booked[aria-pressed=true] { outline:2px solid #ffc5b4; outline-offset:-2px; }
+#boothTour #reserveBooth,#booking .booking-primary { width:100%; display:block; border:0; color:#161109; background:var(--gold-light); text-align:center; padding:11px; font-family:inherit; font-size:16px; line-height:1.6; font-weight:700; text-decoration:none; }
+#boothTour #reserveBooth:hover,#booking .booking-primary:hover { background:#f6e2b0; }
+#booking { margin:auto; width:min(448px,94vw); max-width:none; padding:clamp(18px,4vw,30px); max-height:94dvh; overflow:auto; overscroll-behavior:contain; background:#15130f; border:1px solid var(--line-strong); color:var(--paper); }
+#booking::backdrop { background:#080705ce; backdrop-filter:blur(5px); }
+#booking header,.booking-summary { display:flex; align-items:center; justify-content:space-between; color:var(--gold-light); font-size:15px; }
+#booking h2 { font-size:clamp(24px,5vw,32px); margin:6px 0 16px; outline:0; }
+.booking-summary { padding-top:14px; border-top:1px solid var(--line); }
+.booking-summary strong { font-size:20px; }
+#booking p { color:var(--muted); font-size:14px; margin:6px 0 16px; line-height:1.65; }
+#booking label { display:block; margin-block:12px; font-size:15px; }
+#booking input { display:block; width:100%; border:1px solid #5d513c; margin-top:5px; background:#0d0c0a; padding:10px; font:inherit; font-size:16px; color:var(--paper); }
+#booking input:read-only { border-color:transparent; color:var(--gold-light); }
+#booking input:focus { outline:1px solid var(--gold-light); }
+#booking button { background:none; color:inherit; border:none; cursor:pointer; font:inherit; width:100%; min-height:44px; }
+#booking #bookingClose { width:44px; margin-inline-end:-10px; font:26px/1 Arial; }
+#booking button:disabled { opacity:.6; cursor:default; }
+#booking #bookingError { color:#ffb6a3; }
+#bookingError:empty { display:none; }
+#booking #bookingWhatsapp { color:#eaffef; background:#19563f; }
+#booking #bookingWhatsapp:hover { background:#24694f; }
+@media(prefers-reduced-motion:no-preference){
+ #booking[open] { animation:show-booking .25s ease-out; }
+ @keyframes show-booking { from { opacity:0; transform:translateY(12px); } }
+}
+@media(max-width:800px) and (orientation:portrait) {
+ .tour-shell { grid-template-rows:auto minmax(280px,1fr) auto; }
+ .tour-panel { gap:10px; }
+ #tourPrice { margin:0; font-size:18px; }
+ #boothTour #reserveBooth { padding:7px; }
+ #boothTour .tour-picker button.booked { padding-inline:0; }
+}
+@media(max-width:360px) {
+ #rentals td,#rentals th { font-size:13px; }
+ #rentals td bdi { font-size:16px; margin-inline:0; }
+}
+@media print { #booking { display:none!important; } }

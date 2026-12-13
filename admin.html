@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <title>مركز المتابعة | سباقات الخيل الإلكترونية</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="admin.css?v=2">
-  <script defer src="admin.js?v=2"></script>
+  <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="favicon.ico?v=ehr-6bfd4bf9">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=ehr-6bfd4bf9">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=ehr-6bfd4bf9">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=ehr-6bfd4bf9">
+  <link rel="stylesheet" href="admin.css?v=bookings-1">
+  <script defer src="admin.js?v=bookings-1"></script>
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -15,13 +18,13 @@
   <main class="auth-shell" id="loginView">
     <section class="auth-panel" aria-labelledby="loginTitle">
       <div class="auth-brand">
-        <img src="favicon.svg" width="58" height="58" alt="">
+        <img src="favicon.svg?v=ehr-6bfd4bf9" width="58" height="58" alt="">
         <div><strong>سباقات الخيل الإلكترونية</strong><span>ELECTRONIC HORSE RACING</span></div>
       </div>
       <div class="auth-copy">
         <span class="eyebrow">PRIVATE ACCESS / 01</span>
         <h1 id="loginTitle">مركز المتابعة</h1>
-        <p>دخول خاص لمراجعة حركة الزوار والتفاعل مع تجربة السباق.</p>
+        <p>دخول خاص لإدارة حجوزات البوثات ومراجعة حركة الزوّار.</p>
       </div>
       <form id="loginForm" novalidate>
         <label for="password">رمز الدخول</label>
@@ -45,9 +48,10 @@
 
   <main class="dashboard" id="dashboardView" hidden>
     <header class="dashboard-header">
-      <a class="compact-brand" href="/" aria-label="لوحة المتابعة"><img src="favicon.svg" width="42" height="42" alt=""><span>مركز المتابعة</span></a>
+      <a class="compact-brand" href="/" aria-label="لوحة المتابعة"><img src="favicon.svg?v=ehr-6bfd4bf9" width="42" height="42" alt=""><span>مركز المتابعة</span></a>
       <nav class="dashboard-nav" aria-label="أقسام اللوحة">
         <a href="#overview">النظرة التنفيذية</a>
+        <a href="#reservations">حجوزات البوثات</a>
         <a href="#funnel">مسار التحويل</a>
         <a href="#acquisition">الاكتساب</a>
       </nav>
@@ -75,6 +79,25 @@
         <div><strong id="todayVisits">—</strong><span>مشاهدة اليوم</span></div>
         <div><strong id="todayVisitors">—</strong><span>زائر اليوم</span></div>
         <div class="signal-time"><span id="updatedAt">آخر تحديث الآن</span></div>
+      </section>
+
+      <section class="panel reservations" id="reservations" aria-labelledby="bookingHeading">
+        <div class="panel-head">
+          <div><span>مساحات الأنشطة التجارية</span><h2 id="bookingHeading">حجوزات البوثات</h2></div>
+          <p id="bookingCount">جارٍ تحديث الحجوزات…</p>
+        </div>
+        <div id="inventory" dir="ltr" aria-label="حالة البوثات"></div>
+        <p id="bookingMessage" role="status"></p>
+        <div id="activeBookings"></div>
+        <details id="bookingHistory" hidden>
+          <summary>الحجوزات السابقة</summary>
+          <div id="pastBookings"></div>
+        </details>
+        <dialog id="changeBooking" aria-labelledby="changeTitle">
+          <h3 id="changeTitle"></h3>
+          <p id="changeNote"></p>
+          <div><button type="button" id="cancelChange" autofocus>إلغاء</button><button type="button" id="saveChange">تأكيد</button></div>
+        </dialog>
       </section>
 
       <div class="dashboard-error" id="dashboardError" hidden role="alert"><strong>تعذّر تحميل البيانات</strong><span></span><button type="button">إعادة المحاولة</button></div>

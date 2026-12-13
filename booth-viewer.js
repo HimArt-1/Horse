@@ -306,6 +306,13 @@ function makeViewer(T,canvas,onPick) {
       c.fillStyle=tint;c.textAlign='center';c.font='bold 73px Arial';c.fillText(id,96,76);
     });
     const sprite=new T.Sprite(new T.SpriteMaterial({map:tag,depthTest:false,depthWrite:false,fog:false}));
+    sprite.userData.normal=tag;
+    if(id in positions) sprite.userData.booked=paint(T,192,158,c=>{
+      c.fillStyle='#391a1b'; c.fillRect(4,4,184,150);
+      c.strokeStyle='#ffb6a3'; c.lineWidth=5; c.strokeRect(4,4,184,150);
+      c.textAlign='center'; c.fillStyle='#fff1df'; c.font='bold 72px Arial'; c.fillText(id,96,73);
+      c.fillStyle='#ffb6a3'; c.font='bold 46px Arial'; c.fillText('محجوز',96,129);
+    });
     sprite.position.set(x,id==='E1'?4:3,z);
     sprite.renderOrder=10; sprite.name=id; labels.push(sprite);
     if(id!=='E1'){
@@ -331,9 +338,11 @@ function makeViewer(T,canvas,onPick) {
     }
     for(const tag of labels){
       tag.visible=overview;
-      const width=Math.min(51,Math.max(31,canvas.clientWidth*.062));
+      const width=reserved.has(tag.name) ? Math.min(64,Math.max(40,canvas.clientWidth*.075)) : Math.min(51,Math.max(31,canvas.clientWidth*.062));
       const scale=width*2*Math.tan(radians(camera.fov/2))*tag.position.distanceTo(camera.position)/canvas.clientHeight;
-      tag.scale.set(scale,scale*.52,1);
+      const booked=reserved.has(tag.name);
+      tag.material.map=booked?tag.userData.booked:tag.userData.normal;
+      tag.scale.set(scale,scale*(booked ? .82 : .52),1);
     }
     renderer.render(scene,camera);
   }
@@ -399,6 +408,7 @@ function makeViewer(T,canvas,onPick) {
     if(hit)onPick(hit.object.name);
   };
   new ResizeObserver(()=>{if(canvas.clientWidth)view(id,false)}).observe(canvas);
+  view.refresh=render;
   return view;
 }
 
@@ -416,12 +426,7 @@ function select(id,animate=true){
     const large=id[0]==='A';
     name.textContent='بوث '+id;
     details.textContent=large?'الفئة الكبيرة · ٣ × ٣ م':'الفئة الصغيرة · ٢ × ٢ م';
-    const cells=document.querySelectorAll('#rentals [data-tier="'+id[0]+'"] td');
-    cells.forEach((cell,i)=>{
-      const item=document.createElement('span'), amount=document.createElement('strong');
-      amount.textContent=cell.textContent;
-      item.append(i?'نصف المدة':'كامل المدة',amount);price.append(item);
-    });
+    price.textContent=priceOf(id);
   }else if(id==='C'){
     name.textContent='جناح السباقات';
     details.textContent='جناح دائري بقطر ٦ أمتار في وسط المنطقة.';
@@ -429,6 +434,7 @@ function select(id,animate=true){
     name.textContent='١١ بوثًا حول الجناح';
     details.textContent='٤ بوثات كبيرة و٧ صغيرة. المدخل E1 بين B1 وB2، والمضمار أمام المنطقة.';
   }
+  showAvailability();
   if(viewer){
     viewer(id,animate);
     hint.textContent=id==='site'||id==='top'?'اسحب للتدوير أو اضغط على بوث':'اسحب لتدوير المجسّم';
@@ -451,6 +457,8 @@ canvas.addEventListener('webglcontextlost',fallback);
 for(const open of document.querySelectorAll('[data-tour]')){
   open.onclick=async()=>{
     tour.showModal();
+    availability='loading';
+    refreshStatus();
     select(open.dataset.tour,false);
     if(loading)return;
     loading=true;
@@ -462,3 +470,129 @@ for(const open of document.querySelectorAll('[data-tour]')){
     }catch(err){console.warn('3D preview unavailable',err);fallback();}
   };
 }
+
+const el=id=>document.getElementById(id);
+const booking=el('booking'), form=el('bookingForm'), submit=form.querySelector('[type=submit]');
+const fields=[form.elements.namedItem('name'),form.elements.namedItem('phone')];
+const priceOf=id=>document.querySelector('#rentals [data-tier="'+id[0]+'"] td').textContent;
+const offline=location.protocol==='file:';
+let reserved=new Set(), availability='loading', requestVersion=0;
+let selection, reviewing=false, sending=false, requestId;
+
+function showAvailability(){
+  const ready=availability==='ready', chosen=current in positions, booked=reserved.has(current);
+  const status=el('tourStatus'), note=el('availabilityNote');
+  status.hidden=!chosen||!ready;
+  status.textContent=booked?'محجوز':'متاح';
+  status.classList.toggle('booked',booked);
+  el('reserveBooth').hidden=!ready||!chosen||booked;
+  el('retryStatus').hidden=availability!=='error'||offline;
+  note.textContent=offline?'الحجز متاح عبر الموقع المتصل بالإنترنت.':
+    availability==='error'?'تعذّر التحقق من التوافر.':
+    !ready?'جارٍ التحقق من التوافر…':
+    !chosen?'اختر رقم البوث · المتاح '+(Object.keys(positions).length-reserved.size)+' من 11':
+    booked?'هذا البوث محجوز. اختر بوثًا آخر.':'';
+  for(const button of tour.querySelectorAll('.tour-picker button')){
+    const id=button.dataset.view, taken=reserved.has(id);
+    button.classList.toggle('booked',taken);
+    button.setAttribute('aria-label','بوث '+id+(taken?' محجوز':ready?' متاح':''));
+    button.title=taken?'محجوز':ready?'متاح':'';
+  }
+}
+
+async function refreshStatus(){
+  const version=++requestVersion;
+  try{
+    if(offline) throw new Error();
+    const response=await fetch('/api/bookings',{cache:'no-store',signal:AbortSignal.timeout(9000)});
+    const data=await response.json();
+    if(!response.ok||!Array.isArray(data.reserved)) throw new Error();
+    if(version!==requestVersion) return;
+    const changed=reserved.size!==data.reserved.length||data.reserved.some(id=>!reserved.has(id));
+    reserved=new Set(data.reserved);
+    availability='ready';
+    if(changed) viewer?.refresh();
+  }catch{
+    if(version!==requestVersion) return;
+    availability='error';
+  }
+  showAvailability();
+}
+el('retryStatus').onclick=()=>{availability='loading';showAvailability();refreshStatus();};
+function poll(){if(tour.open&&!document.hidden&&!offline&&!sending) refreshStatus();}
+setInterval(poll,15000);
+document.addEventListener('visibilitychange',poll);
+window.addEventListener('online',poll);
+
+function stage(review){
+  reviewing=review;
+  for(const input of fields) input.readOnly=review;
+  el('bookingTitle').textContent=review?'مراجعة الحجز':'بيانات الحجز';
+  el('bookingError').textContent='';
+  el('bookingEdit').hidden=!review;
+  submit.textContent=review?'تأكيد الحجز وإرسال الطلب':'مراجعة الحجز';
+  submit.disabled=false;
+}
+el('reserveBooth').onclick=()=>{
+  if(!(current in positions)||reserved.has(current)||availability!=='ready'||sending) return;
+  selection=current;
+  requestId=crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g,
+    c=>(Number(c) ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> (c/4)).toString(16));
+  el('bookingBooth').textContent=selection;
+  el('bookingPrice').textContent=priceOf(selection);
+  form.reset();form.hidden=false;el('bookingSuccess').hidden=true;
+  stage(false);
+  booking.showModal();fields[0].focus();
+};
+el('bookingEdit').onclick=()=>{stage(false); fields[0].focus();};
+el('bookingClose').onclick=()=>booking.close();
+el('bookingDone').onclick=()=>{booking.close();select('site');};
+booking.oncancel=e=>{if(sending)e.preventDefault();};
+booking.onclose=()=>{form.reset();poll();};
+form.onsubmit=async event=>{
+  event.preventDefault();
+  if(sending) return;
+  const name=fields[0].value.trim(), phone=fields[1].value.trim();
+  const error=el('bookingError');
+  if(!reviewing){
+    if(!/^[\p{L}\p{M} .’'-]+$/u.test(name)||(name.match(/\p{L}/gu)||[]).length<2){
+      error.textContent='أدخل اسمًا صحيحًا من حرفين على الأقل.';fields[0].focus();return;
+    }
+    const digits=phone.replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/[\s()-]/g,'').replace(/^00/,'+');
+    if(!/^(?:(?:0?|\+?966)5\d{8}|\+(?!966)[1-9]\d{7,14})$/.test(digits)){
+      error.textContent='أدخل جوالًا سعوديًا أو رقمًا دوليًا يبدأ برمز الدولة مع +.';fields[1].focus();return;
+    }
+    stage(true);el('bookingTitle').focus();return;
+  }
+  sending=true;
+  ++requestVersion;
+  el('bookingClose').disabled=el('bookingEdit').disabled=submit.disabled=true;
+  submit.textContent='جارٍ الإرسال…'; error.textContent='';
+  try{
+    const response=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({booth:selection,id:requestId,name,phone}),signal:AbortSignal.timeout(15000)});
+    const data=await response.json();
+    if(response.status===409||(response.ok&&data.reserved&&data.booth===selection)){
+      reserved.add(selection);showAvailability();viewer?.refresh();
+      if(response.status===409){
+        error.textContent='سبق حجز هذا البوث. عُد إلى المخطط لاختيار موقع آخر.';
+        el('bookingEdit').hidden=true; submit.disabled=true;submit.textContent='محجوز';return;
+      }
+      form.hidden=true;form.reset();
+      el('bookingTitle').textContent='تم الحجز المبدئي';
+      const link=document.querySelector('.closing-contact a[href*="wa.me"]').href;
+      el('bookingWhatsapp').href=link+'?text='+encodeURIComponent('السلام عليكم، أرغب في متابعة حجزي للبوث '+selection+' في سمر الميدان.');
+      el('bookingSuccess').hidden=false;
+      el('bookingTitle').focus();
+    }else{
+      stage(true);
+      error.textContent=response.status===429?'محاولات كثيرة. حاول مجددًا بعد ١٥ دقيقة.':
+        response.status===400?'تحقّق من الاسم ورقم التواصل.':'تعذّر إرسال الطلب. حاول مجددًا.';
+    }
+  }catch{
+    stage(true);
+    error.textContent='لم يصل تأكيد الحجز. تحقّق من الاتصال وأعد الإرسال.';
+  }finally{
+    sending=false;el('bookingClose').disabled=el('bookingEdit').disabled=false;
+  }
+};

@@ -1,3 +1,5 @@
+import { serveBookings } from '../api/_lib/bookings.js';
+import { localBookings } from './bookings.mjs';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -17,6 +19,8 @@ const SESSION_TTL = 12 * 60 * 60 * 1000;
 const MAX_EVENTS = 50000;
 const failedLogins = new Map();
 const eventRate = new Map();
+const bookingRate = new Map();
+const bookings = localBookings(DATA_DIR, req => allowRate(bookingRate, clientIp(req), 6, 15 * 60000));
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, JSON.stringify({ version: 1, events: [] }));
@@ -128,6 +132,10 @@ function allowRate(map, key, max, windowMs) {
 
 async function api(req, res, url) {
   const ip = clientIp(req);
+  if (url.pathname === '/api/bookings' || url.pathname === '/api/admin/bookings') {
+    if (req.method === 'POST') req.body = await readBody(req, 2048);
+    return serveBookings(req, res, url.pathname === '/api/admin/bookings', bookings, isAdmin);
+  }
   if (url.pathname === '/api/analytics/event' && req.method === 'POST') {
     if (!allowRate(eventRate, ip, 120, 60000)) return json(res, 429, { error: 'rate_limited' });
     const body = await readBody(req);
@@ -214,7 +222,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, process.env.BIND_HOST || '0.0.0.0', () => {
   console.log(`Electronic Horse Racing: http://localhost:${PORT}`);
   console.log(ADMIN_PASSWORD ? 'Admin authentication: configured' : 'Admin authentication: missing ADMIN_PASSWORD');
   console.log(`Analytics storage: ${DATA_FILE}`);

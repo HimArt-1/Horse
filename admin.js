@@ -31,6 +31,7 @@
 
   function showLogin(message = '') {
     dashboardView.hidden = true;
+    clearBookings();
     loginView.hidden = false;
     loginMessage.textContent = message;
     setTimeout(() => $('#password').focus(), 50);
@@ -39,6 +40,7 @@
   function showDashboard() {
     loginView.hidden = true;
     dashboardView.hidden = false;
+    loadBookings();
     loadSummary();
   }
 
@@ -171,6 +173,124 @@
     renderFunnel(data.funnel);
     renderRanks('#pagesList', data.pages); renderRanks('#sourcesList', data.sources); renderRanks('#campaignsList', data.campaigns); renderRanks('#countriesList', data.countries); renderRecent(data.recent);
   }
+
+  const changeDialog = $('#changeBooking');
+  const bookingMessage = $('#bookingMessage');
+  let lastInventory = '', revision = 0, saving = false;
+
+  function clearBookings() {
+    revision++;
+    changeDialog.close();
+    lastInventory = '';
+    for (const id of ['#inventory','#activeBookings','#pastBookings','#bookingCount','#bookingMessage','#changeNote']) $(id).replaceChildren();
+    $('#bookingHistory').hidden = true;
+    $('#bookingHistory').open = false;
+    $('#saveChange').onclick = null;
+    $('#changeTitle').textContent = '';
+  }
+
+  function confirmChange(booth, row) {
+    const action = row ? 'release' : 'reserve';
+    changeText('#changeTitle', (row ? 'إعادة إتاحة البوث ' : 'حجز البوث ') + booth + '؟');
+    changeText('#changeNote', row
+      ? 'سينتقل الحجز إلى السجل وسيتمكن الزوّار من حجز هذا البوث مجددًا.'
+      : 'سيظهر البوث للزوّار بصفة محجوز حتى تعيد إتاحته من اللوحة.');
+    $('#saveChange').onclick = async () => {
+      if (saving) return;
+      saving = true;
+      revision++;
+      changeDialog.close();
+      bookingMessage.textContent = 'جارٍ الحفظ…';
+      try {
+        await request('/api/admin/bookings', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({ action, booth, id:row?.id }), signal:AbortSignal.timeout(12000)
+        });
+        bookingMessage.textContent = row ? 'أصبح البوث '+booth+' متاحًا.' : 'تم حجز البوث '+booth+'.';
+      } catch (error) {
+        if (error.status === 401) return showLogin('انتهت الجلسة. سجّل الدخول مجددًا.');
+        bookingMessage.textContent = error.status === 409 ? 'تغيّرت حالة البوث. راجع آخر تحديث.' : 'تعذّر تأكيد التغيير. تحقّق من حالة البوث.';
+      } finally {
+        saving = false;
+        loadBookings();
+      }
+    };
+    changeDialog.showModal();
+  }
+  $('#cancelChange').onclick = () => changeDialog.close();
+
+  function makeNode(tag, text) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    return element;
+  }
+  function renderBookings({ booths, bookings }) {
+    const active = bookings.filter(row => !row.released).sort((a,b) => b.created-a.created);
+    const past = bookings.filter(row => row.released).slice(0,30);
+    changeText('#bookingCount', number(active.length)+' محجوز · '+number(booths.length-active.length)+' متاح');
+    const inventory = $('#inventory');
+    inventory.replaceChildren();
+    for (const booth of booths) {
+      const row = active.find(item => item.booth === booth);
+      const button = makeNode('button','');
+      button.type = 'button';
+      button.append(makeNode('b',booth),makeNode('span',row?'محجوز':'متاح'));
+      button.classList.toggle('taken',Boolean(row));
+      button.title = row?'إعادة إتاحة البوث':'حجز يدوي';
+      button.setAttribute('aria-label',booth+(row?' محجوز · إعادة الإتاحة':' متاح · حجز يدوي'));
+      button.onclick = () => confirmChange(booth,row);
+      inventory.append(button);
+    }
+    $('#activeBookings').replaceChildren();
+    $('#pastBookings').replaceChildren();
+    $('#bookingHistory').hidden = !past.length;
+    if (!active.length) $('#activeBookings').append(makeNode('p','لا توجد حجوزات نشطة. اختر بوثًا متاحًا لحجزه يدويًا.'));
+    for (const row of [...active,...past]) {
+      const item = document.createElement('article');
+      item.className = 'reservation-row';
+      const who = document.createElement('div');
+      who.append(makeNode('bdi',row.name || 'حجز يدوي'), makeNode('small', (row.released?'أُتيح مجددًا · ':'وقت الحجز · ')+time(Number(row.released || row.created))));
+      item.append(makeNode('strong',row.booth),who);
+      if (row.phone) {
+        const phone = makeNode('a','+'+row.phone);
+        phone.href = 'tel:+'+row.phone;
+        phone.dir = 'ltr';
+        item.append(phone);
+        const link = makeNode('a','واتساب ↗');
+        link.href = 'https://wa.me/'+row.phone+'?text='+encodeURIComponent('السلام عليكم، نتواصل معكم بخصوص حجز البوث '+row.booth+' في سمر الميدان.');
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'contact-tenant';
+        item.append(link);
+      }
+      if (!row.released) {
+        const release = makeNode('button','إعادة الإتاحة');
+        release.onclick = () => confirmChange(row.booth,row);
+        item.append(release);
+      }
+      $(row.released?'#pastBookings':'#activeBookings').append(item);
+    }
+  }
+
+  async function loadBookings() {
+    if (dashboardView.hidden || saving) return;
+    const version = ++revision;
+    try {
+      const data = await request('/api/admin/bookings', {cache:'no-store', signal:AbortSignal.timeout(10000)});
+      if (version !== revision || dashboardView.hidden) return;
+      const signature = JSON.stringify(data);
+      if (lastInventory !== signature) renderBookings(data);
+      lastInventory = signature;
+    } catch (error) {
+      if (version !== revision) return;
+      if (error.status === 401) return showLogin('انتهت الجلسة. سجّل الدخول مجددًا.');
+      lastInventory = '';
+      changeText('#bookingCount','تعذّر تحديث الحجوزات. اضغط زر التحديث لإعادة المحاولة.');
+    }
+  }
+  setInterval(() => { if (!document.hidden) loadBookings(); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadBookings(); });
+  $('#refreshButton').addEventListener('click',loadBookings);
 
   function csvCell(value) { return `"${String(value ?? '').replaceAll('"', '""')}"`; }
   function exportCsv() {

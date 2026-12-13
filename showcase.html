@@ -11,9 +11,10 @@
   <meta property="og:description" content="عرض تنفيذي مختصر يوضح تجربة سباقات الخيل الإلكترونية، حجم التفعيل، وباقات الشراكة.">
   <meta property="og:image" content="images/champion-racing.jpg">
   <title>الرعاية والشراكات ومساحات الأنشطة التجارية | سباقات الخيل الإلكترونية في الرياض</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="alternate icon" type="image/x-icon" href="favicon.ico">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="favicon.ico?v=ehr-6bfd4bf9">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=ehr-6bfd4bf9">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=ehr-6bfd4bf9">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=ehr-6bfd4bf9">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -76,7 +77,7 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; justify-self: start; direction: rtl; text-decoration:none; }
     .brand-mark { width:34px; height:34px; display:grid; place-items:center; border:1px solid var(--line); background:rgba(233,188,92,.05); border-radius:6px 12px 6px 12px; }
-    .brand-mark img { width:21px; height:21px; }
+    .brand-mark img { width:100%; height:auto; border-radius:inherit; }
     .brand-ar { font: 800 20px/1 "Almarai",sans-serif; color: var(--warm); letter-spacing: -.02em; }
     .brand-en, .eyebrow, .mono { font-family: "IBM Plex Mono",monospace; text-transform: uppercase; letter-spacing: .24em; }
     .brand-en { font-size: 9px; color: rgba(233,188,92,.66); }
@@ -717,8 +718,8 @@
   </style>
   <link rel="stylesheet" href="sponsorship-refinement.css?v=paths-2">
   <link rel="stylesheet" href="race-editions.css">
-  <link rel="stylesheet" href="booth-viewer.css">
-  <script type="module" src="booth-viewer.js"></script>
+  <link rel="stylesheet" href="booth-viewer.css?v=booking-1">
+  <script type="module" src="booth-viewer.js?v=booking-1"></script>
   <script defer src="analytics.js?v=20260913"></script>
 </head>
 <body data-path="start">
@@ -731,7 +732,7 @@
 
     <header class="masthead">
       <a class="brand" href="index.html" aria-label="العودة إلى بوابة سباقات الخيل الإلكترونية">
-        <span class="brand-mark"><img src="favicon.svg" alt=""></span>
+        <span class="brand-mark"><img src="favicon.svg?v=ehr-6bfd4bf9" alt=""></span>
         <span>
           <span class="brand-ar">سباقات الخيل الإلكترونية</span>
           <span class="brand-en">ELECTRONIC HORSE RACING</span>
@@ -774,7 +775,7 @@
                   <path d="M7 42V15h34v27H7ZM5 7h38v8H5zM12 20h24v17H12zM12 30h24M17 30v7m14-7v7M9 11h30M3 42h42"/>
                   <path d="M20 20v3m8-3v3m-10 0h4m4 0h4"/>
                 </svg>
-                <span><strong>مساحات الأنشطة التجارية</strong><small>أسعار البوثات ومخطط الموقع ثلاثي الأبعاد</small></span>
+                <span><strong>مساحات الأنشطة التجارية</strong><small>استكشف المخطط واحجز بوثك</small></span>
                 <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19"/><path d="M29 20H11m7-7-7 7 7 7"/></svg>
               </a>
             </nav>
@@ -833,16 +834,15 @@
             <div>
               <h2>أسعار تأجير البوثات</h2>
               <table class="offer-table" id="rentals">
-                <caption>الإيجار بالريال السعودي · ١٨ ديسمبر ٢٠٢٦ إلى ٩ فبراير ٢٠٢٧</caption>
-                <thead><tr><th scope="col">الفئة</th><th scope="col">كامل المدة</th><th scope="col">نصف المدة</th></tr></thead>
+                <caption>فترة الإيجار من ١٨ ديسمبر ٢٠٢٦ إلى ٩ فبراير ٢٠٢٧</caption>
                 <tbody>
-                  <tr data-tier="A"><th scope="row">الكبيرة <bdi>A</bdi><small>٤ بوثات · ٣ × ٣ م</small></th><td>30,000</td><td>16,500</td></tr>
-                  <tr data-tier="B"><th scope="row">الصغيرة <bdi>B</bdi><small>٧ بوثات · ٢ × ٢ م</small></th><td>25,000</td><td>13,000</td></tr>
+                  <tr data-tier="A"><th scope="row">الكبيرة <bdi>A</bdi><small>٤ بوثات · ٣ × ٣ م</small></th><td>السعر: <bdi>30,000</bdi> ريال</td></tr>
+                  <tr data-tier="B"><th scope="row">الصغيرة <bdi>B</bdi><small>٧ بوثات · ٢ × ٢ م</small></th><td>السعر: <bdi>25,000</bdi> ريال</td></tr>
                 </tbody>
               </table>
               <p class="offer-detail">٥٠٪ عند توقيع العقد، والباقي وفق جدول الدفعات المتفق عليه.</p>
               <p class="vat-note">الأسعار استرشادية ولا تشمل ضريبة القيمة المضافة.</p>
-              <button type="button" class="tour-open" data-tour="A1">عاين البوثات ومواقعها <span>↗</span></button>
+              <button type="button" class="tour-open" data-tour="site">اختر بوثك واحجزه <span>↗</span></button>
             </div>
             <figure>
               <img src="images/booths/plan.webp" alt="توزيع البوثات حول الجناح بين المدخل والمضمار">
@@ -857,7 +857,8 @@
           <h2 data-copy="start booths">احجز موقعك خلف خط النهاية</h2>
           <h2 data-copy="sponsorship">اختر باقة رعايتك</h2>
           <p class="lead" data-copy="sponsorship">تواصل مع فريق الرعاية لمناقشة الباقة وحقوق ظهور علامتك.</p>
-          <p class="lead" data-copy="booths">حدّد رقم البوث ومدة الإيجار، وتواصل معنا للاستفسار عن التوافر والحجز.</p>
+          <p class="lead" data-copy="booths">اختر بوثًا متاحًا من المخطط وأرسل بياناتك لتأكيد الحجز المبدئي.</p>
+          <button type="button" class="tour-open" data-copy="booths" data-tour="site">اختر بوثك واحجزه <span>↗</span></button>
           <p class="lead" data-copy="start">للاستفسار عن رعاية أو استئجار بوث، تواصل مع إدارة المبيعات والرعايات.</p>
 <div class="closing-contact"><a href="tel:0537870530">0537870530</a><a href="tel:0566186136">0566186136</a><a href="https://wa.me/966537870530">واتساب</a><a href="mailto:ehorseracesa@gmail.com">ehorseracesa@gmail.com</a></div>
 <p class="closing-brand">نسج وشّى | سباقات الخيل الإلكترونية <small dir="ltr">@ehorseracesa</small></p>
@@ -906,15 +907,42 @@
       </div>
       <aside class="tour-panel">
         <div aria-live="polite">
-          <h3 id="tourName">مخطط الموقع</h3>
+          <div class="tour-heading"><h3 id="tourName">مخطط الموقع</h3><span id="tourStatus"></span></div>
           <p id="tourDetails"></p>
           <div id="tourPrice"></div>
+        </div>
+        <div id="bookingActions">
+          <button type="button" id="reserveBooth" hidden>احجز هذا البوث</button>
+          <p id="availabilityNote" role="status"></p>
+          <button type="button" id="retryStatus" hidden>إعادة المحاولة</button>
         </div>
         <div class="tour-picker" aria-label="اختيار البوث">
           <div id="tierA" dir="ltr"></div><div id="tierB" dir="ltr"></div>
         </div>
-        <p class="tour-note">تصوّر توضيحي للموقع. الأسعار بالريال السعودي قبل الضريبة.</p>
+        <p class="tour-note">المخطط توضيحي. الأسعار استرشادية قبل ضريبة القيمة المضافة.</p>
       </aside>
+    </div>
+  </dialog>
+
+  <dialog id="booking" aria-labelledby="bookingTitle" dir="rtl">
+    <header><span>مساحات الأنشطة التجارية</span><button type="button" id="bookingClose" aria-label="إغلاق الحجز">×</button></header>
+    <h2 id="bookingTitle" tabindex="-1">بيانات الحجز</h2>
+    <div class="booking-summary">
+      <strong>بوث <bdi id="bookingBooth"></bdi></strong><span id="bookingPrice"></span>
+    </div>
+    <p>١٨ ديسمبر ٢٠٢٦ – ٩ فبراير ٢٠٢٧</p>
+    <form id="bookingForm">
+      <label>الاسم الكامل<input name="name" autocomplete="name" minlength="2" maxlength="80" required></label>
+      <label>رقم التواصل<input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="05X XXX XXXX" maxlength="32" required></label>
+      <p id="bookingTerms">السعر استرشادي قبل الضريبة. الحجز مبدئي، وتُدفع ٥٠٪ عند توقيع العقد. تُستخدم بياناتك للتواصل بشأن الحجز.</p>
+      <p id="bookingError" role="alert"></p>
+      <button class="booking-primary" type="submit">مراجعة الحجز</button>
+      <button id="bookingEdit" type="button" hidden>تعديل البيانات</button>
+    </form>
+    <div id="bookingSuccess" hidden>
+      <p>وصل طلبك إلى فريق الحجوزات. يمكنك الآن التواصل معنا لاستكمال إجراءات التعاقد.</p>
+      <a id="bookingWhatsapp" class="booking-primary" target="_blank" rel="noopener noreferrer">متابعة الحجز عبر واتساب ↗</a>
+      <button type="button" id="bookingDone">العودة إلى المخطط</button>
     </div>
   </dialog>
 
@@ -1107,6 +1135,7 @@
       const path = Object.hasOwn(paths,fragment) ? fragment : "start";
       if (currentPath === path) return;
       if (mapOpen) closeSceneMap();
+      document.getElementById("booking").close();
       document.getElementById("boothTour").close();
       const previous = currentPath;
       currentPath = path;

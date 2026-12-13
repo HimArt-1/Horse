@@ -19,3 +19,36 @@
 @media(max-width:520px){.signal-bar{grid-template-columns:repeat(2,1fr)}.signal-bar>div:first-child,.signal-bar .signal-time{grid-column:span 2}.signal-bar>div{padding:11px 12px}.metrics{grid-template-columns:1fr}.metric,.metric:nth-child(3),.metric:nth-child(2n){grid-column:auto;border-left:0;border-top:1px solid var(--line)}.metric:first-child{border-top:0}.metric:nth-child(5){grid-column:auto}.panel-head{flex-direction:column}.chart-legend{width:100%;justify-content:flex-start}.race-performance{grid-template-columns:1fr;justify-items:center}.race-stats{width:100%}.performance-grid .device-panel .device-visual{grid-template-columns:1fr}.interaction-panel .interaction-values{grid-template-columns:1fr}.interaction-panel .interaction-values article:last-child{grid-column:auto}}
 @media print{body{background:#fff;color:#16140f}.grain,.dashboard-header,.range-control,.recent-tools,.dashboard-error{display:none!important}.dashboard-body{max-width:none;padding:20px}.dashboard-intro{margin-bottom:14px}.dashboard-intro h1{font-size:34px}.signal-bar,.panel,.metrics{break-inside:avoid;background:#fff;border-color:#cfc7b5}.metric{border-color:#cfc7b5}.metric-primary{background:#dbc48e}.panel,.signal-bar,.metric,td,th{color:#16140f}.traffic-panel,.pulse-panel,.performance-grid>.panel{min-height:auto}.chart-wrap{height:240px}.dashboard-footer{color:#5e594f}}
 @media(max-width:840px){.utility-button{display:inline-block}}
+
+.reservations { scroll-margin-top:92px; padding:clamp(15px,2vw,28px); margin-bottom:18px; }
+#inventory { display:grid; grid-template-columns:repeat(11,minmax(0,1fr)); gap:7px; margin:20px 0 10px; }
+.reservations button,.contact-tenant { font:inherit; font-size:13px; padding:9px 14px; min-height:40px; color:var(--gold-soft); background:#191710; border:1px solid var(--line); border-radius:5px; cursor:pointer; }
+#inventory button { color:#afcfae; display:grid; justify-items:center; padding:10px 0; gap:3px; background:#131b15; border-color:#2c4033; font-size:12px; }
+#inventory button.taken { color:#ffb6a3; border-color:#673e33; background:#2b1c17; }
+#inventory button b,.reservation-row strong { font:700 19px ui-monospace,monospace; color:var(--ivory); }
+#inventory button:hover,.reservations button:hover { border-color:var(--gold-soft); }
+#bookingCount,#bookingMessage { font-size:14px; color:var(--gold-soft); }
+#bookingMessage:empty { display:none; }
+#activeBookings>p,.reservations summary,.reservation-row small,#changeNote { color:var(--muted); font-size:13px; }
+.reservations summary { cursor:pointer; padding-top:14px; }
+.reservation-row { display:flex; align-items:center; gap:18px; padding:14px 0; border-top:1px solid var(--line); font-size:15px; }
+.reservation-row div { flex:1; overflow-wrap:anywhere; }
+.reservation-row small { display:block; }
+.reservation-row a { color:var(--gold-soft); text-decoration:none; }
+.reservation-row .contact-tenant { color:#afdbb9; }
+#changeBooking { width:min(94vw,410px); margin:auto; padding:24px; color:var(--ivory); background:var(--surface); border:1px solid var(--line); }
+#changeBooking::backdrop { background:#000b; }
+#changeBooking h3 { margin:0; }
+#changeBooking>div { display:flex; gap:10px; justify-content:end; }
+#changeBooking #saveChange { color:#120f0a; background:var(--gold-soft); }
+@media(max-width:950px) { #inventory { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+@media(max-width:700px) {
+ #inventory { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ .reservation-row { display:grid; grid-template-columns:auto 1fr auto; gap:9px; }
+ .reservation-row div { grid-column:span 2; }
+ .reservation-row a[dir] { grid-column:span 3; justify-self:end; }
+ .reservation-row .contact-tenant { grid-column:1/3; text-align:center; }
+ .reservation-row button { grid-column:3; }
+ .header-actions .logout-button { display:inline-block; }
+}
+@media print { .reservations { display:none!important; } }
