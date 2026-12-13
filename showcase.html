@@ -548,7 +548,7 @@
     .footer-controls button:disabled { opacity:.28; cursor:not-allowed; transform:none; }
     .footer-note { position:fixed; bottom:26px; right:var(--edge); z-index:13; font:500 8px/1 "IBM Plex Mono",monospace; letter-spacing:.16em; color:rgba(245,233,210,.32); direction:ltr; }
     .scene-readout { position:fixed; left:50%; bottom:26px; z-index:13; transform:translateX(-50%); font:600 8px/1 "IBM Plex Mono",monospace; letter-spacing:.18em; color:rgba(233,188,92,.52); direction:ltr; }
-    .scroll-space { height:700vh; min-height:700dvh; position:relative; z-index:-1; pointer-events:none; }
+    .scroll-space { height:600vh; min-height:600dvh; position:relative; z-index:-1; pointer-events:none; }
 
     .scene-map { position:fixed; inset:0; z-index:40; display:grid; place-items:center; padding:clamp(18px,5vw,70px); background:rgba(3,3,2,.82); backdrop-filter:blur(20px) saturate(115%); opacity:0; visibility:hidden; transition:opacity .25s var(--ease), visibility .25s; }
     .scene-map.open { opacity:1; visibility:visible; }
@@ -717,6 +717,8 @@
   </style>
   <link rel="stylesheet" href="sponsorship-refinement.css">
   <link rel="stylesheet" href="race-editions.css">
+  <link rel="stylesheet" href="booth-viewer.css">
+  <script type="module" src="booth-viewer.js"></script>
   <script defer src="analytics.js?v=20260913"></script>
 </head>
 <body>
@@ -740,7 +742,7 @@
         <button class="utility-btn" type="button" id="mapTop" aria-label="فتح فهرس المشاهد" title="فهرس المشاهد">⊞</button>
         <button class="utility-btn" type="button" id="printTop" aria-label="طباعة ملف الرعاية أو حفظه PDF" title="طباعة / حفظ PDF">⎙</button>
         <a href="index.html" class="home-link"><span>بوابة البطولة</span> ↗</a>
-        <div class="counter"><b id="pageNow">01</b> / <span id="pageTotal">07</span></div>
+        <div class="counter"><b id="pageNow">01</b> / <span id="pageTotal">06</span></div>
       </div>
     </header>
 
@@ -759,39 +761,43 @@
 
       <section class="scene " data-label="THE ZONE">
         <div class="scene-inner">
-          <h2>خلف خط النهاية مباشرة</h2><div class="value-layout">
-<div><p class="lead">منطقة دائرية تستقبل زوار «سمر الميدان» عند دخولهم من البوابة. في وسطها شاشة LED تعرض السباقات والإعلانات.</p>
-<p class="offer-detail">١١ بوثًا مقترحًا بتوزيع يراعي تنوّع الأنشطة. العدد قابل للتعديل، وتُحدَّد مساحة المنطقة بعد التأكيد.</p>
-<p class="offer-detail">تُزوّد الجهة المنظمة بيانات الحضور.</p></div>
-<figure class="brand-visual"><img class="offer-venue" src="images/editions/riyadh-zone.webp" alt="تصوّر المنطقة الدائرية والبوثات خلف خط النهاية"><figcaption>تصوّر المنطقة كما ورد في ملف الرعايات.</figcaption></figure></div>
-        </div>
-      </section>
-
-      <section class="scene " data-label="PLAY FORMATS">
-        <div class="scene-inner">
-          <h2>أربع طرق لخوض السباق</h2><ul class="play-editions" aria-label="نسخ تجربة السباق">
-              <li><img src="images/editions/mode-0.webp" width="320" height="320" alt=""><span>الجوالات</span></li>
-              <li><img src="images/editions/mode-1.webp" width="320" height="320" alt=""><span>أذرع التحكم</span></li>
-              <li><img src="images/editions/mode-2.webp" width="320" height="320" alt=""><span>الواقع الافتراضي (VR)</span></li>
-              <li><img src="images/editions/mode-3.webp" width="320" height="320" alt=""><span>مجسّم الخيل</span></li>
-            </ul>
+          <div class="site-layout">
+            <div>
+              <h2>خلف خط النهاية مباشرة</h2>
+              <p class="lead">مقابل المنصة الرئيسية، تحيط ١١ مساحة تجارية بجناح سباقات الخيل الإلكترونية. يدخل الزوّار من الممر بين البوثين <bdi>B1</bdi> و<bdi>B2</bdi>.</p>
+              <dl class="site-data">
+                <div><dt>قطر الموقع</dt><dd>٣٠ م</dd></div>
+                <div><dt>المساحة التقريبية</dt><dd>٧٠٧ م²</dd></div>
+                <div><dt>قطر الجناح</dt><dd>٦ م</dd></div>
+              </dl>
+              <button type="button" class="tour-open" data-tour="site">استكشف الموقع ثلاثي الأبعاد <span>↗</span></button>
+            </div>
+            <figure><img src="images/booths/zone.jpg" alt="تصوّر ليلي للبوثات والجناح الدائري بإضاءة بنفسجية">
+              <figcaption>تصوّر معماري توضيحي لمنطقة المشاركة</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
       <section class="scene " data-label="PROGRAMME">
         <div class="scene-inner">
-          <h2>شهران في الميدان</h2><p class="lead">أمسيات «سمر الميدان» من الجمعة إلى الاثنين، مع إمكانية التشغيل في بقية الأيام.</p>
-<table class="offer-table"><caption>البطولات المتزامنة مع التشغيل</caption><thead><tr><th scope="col">البطولة</th><th scope="col">الموعد</th></tr></thead><tbody>
-<tr><td>كأس وزارة الحرس الوطني</td><td>١١ ديسمبر ٢٠٢٦</td></tr><tr><td>كأس مجلس إدارة نادي سباقات الخيل</td><td>١٢ ديسمبر ٢٠٢٦</td></tr><tr><td>كؤوس الملوك</td><td>١٨–١٩ ديسمبر ٢٠٢٦</td></tr><tr><td>كأس خادم الحرمين الشريفين</td><td>٨ يناير ٢٠٢٧</td></tr></tbody></table>
-<p class="offer-detail">المواعيد وفق جدول الجهة المنظمة وقابلة للتغيير.</p>
+          <div class="site-layout">
+            <div>
+              <h2>أمسيات سمر الميدان</h2>
+              <p class="lead">من ١٨ ديسمبر ٢٠٢٦ إلى ٩ فبراير ٢٠٢٧</p>
+              <p class="offer-detail">دخول الزوّار يوميًا من الساعة ٨ مساءً.</p>
+              <p class="offer-detail">الأنشطة المستهدفة تشمل القهوة والوجبات السريعة والخفيفة والملابس الشتوية والهدايا والعقارات.</p>
+            </div>
+            <figure><img src="images/booths/arrival.jpg" alt="ممر المشاة أمام جناح السباقات والبوثات حوله"><figcaption>تصوّر معماري توضيحي للواجهات والممرات</figcaption></figure>
+          </div>
         </div>
       </section>
 
       <section class="scene " data-label="SPONSORSHIP">
         <div class="scene-inner">
-          <h2>رعاية المنطقة أو اللعبة أو الفواصل</h2><p class="lead">تغطي كل باقة فترة التشغيل لمدة شهرين.</p>
-<div class="package-grid"><article class="package-card featured"><h3>الراعي الاستراتيجي</h3><p class="package-subtitle">راعي اللقب · راعٍ واحد</p><div class="package-price"><strong>90,000</strong><span>ريال</span></div><ul class="clean"><li>تسمية المنطقة باسم الراعي وبوث VIP مجاني (٣ × ٣ م).</li><li>شعار وإعلان فيديو على الشاشة.</li><li>الشعار الرئيسي على البوابة.</li></ul></article>
-<article class="package-card"><h3>الراعي الذهبي</h3><p class="package-subtitle">راعي اللعبة · راعٍ واحد</p><div class="package-price"><strong>55,000</strong><span>ريال</span></div><ul class="clean"><li>هوية الراعي على مجسّمات الخيل ومنصات اللعب، وبوث قياسي مجاني.</li><li>إعلان فيديو أثناء التحديات.</li><li>رعاية الجوائز اليومية.</li></ul></article>
+          <h2>رعاية المنطقة أو اللعبة أو الفواصل</h2><p class="lead">تمتد الرعاية طوال فترة التشغيل.</p>
+<div class="package-grid"><article class="package-card featured"><h3>الراعي الاستراتيجي</h3><p class="package-subtitle">راعي اللقب · راعٍ واحد</p><div class="package-price"><strong>90,000</strong><span>ريال</span></div><ul class="clean"><li>تسمية المنطقة باسم الراعي وبوث كبير مجاني (٣ × ٣ م).</li><li>شعار وإعلان فيديو على الشاشة.</li><li>الشعار الرئيسي على البوابة.</li></ul></article>
+<article class="package-card"><h3>الراعي الذهبي</h3><p class="package-subtitle">راعي اللعبة · راعٍ واحد</p><div class="package-price"><strong>55,000</strong><span>ريال</span></div><ul class="clean"><li>هوية الراعي على مجسّمات الخيل ومنصات اللعب، وبوث صغير مجاني.</li><li>إعلان فيديو أثناء التحديات.</li><li>رعاية الجوائز اليومية.</li></ul></article>
 <article class="package-card"><h3>الراعي المشارك</h3><p class="package-subtitle">راعيان كحد أقصى</p><div class="package-price"><strong>30,000</strong><span>ريال</span></div><ul class="clean"><li>شعار على الشاشة في الفواصل.</li><li>شعار على البوابة ولوحة الرعاة.</li><li>توزيع عينات تعريفية.</li></ul></article></div>
 <p class="vat-note">الأسعار استرشادية وغير نهائية، ولا تشمل ضريبة القيمة المضافة (١٥٪). الحقوق خاضعة للاعتماد.</p>
         </div>
@@ -799,17 +805,33 @@
 
       <section class="scene " data-label="BOOTHS">
         <div class="scene-inner">
-          <h2>اختر موقع بوثك</h2><p class="lead">بوث بمساحة ٣ × ٣ م وتصميم نجدي عصري، يشمل الهيكل ولوحة اسم مضيئة والكهرباء والأمن والنظافة.</p>
-<table class="offer-table"><caption>الإيجار بالريال السعودي</caption><thead><tr><th scope="col">الموقع</th><th scope="col">شهران</th><th scope="col">شهر</th><th scope="col">١٥ يومًا</th></tr></thead><tbody><tr><th scope="row">VIP أمام الشاشة · ٤ بوثات</th><td>28,000</td><td>16,000</td><td>9,000</td></tr><tr><th scope="row">قياسي على محيط الدائرة · ٧ بوثات</th><td>22,000</td><td>12,500</td><td>7,000</td></tr></tbody></table>
-<p class="offer-detail">السداد ٥٠٪ عند التوقيع و٥٠٪ بعد ٢٠ يومًا من الافتتاح.</p><p class="offer-detail">للقهوة المختصة والحلويات الدافئة والمأكولات السريعة والعطور والبخور والأزياء ومستلزمات الفروسية.</p>
-<p class="vat-note">الأسعار استرشادية وغير شاملة للضريبة. عدد البوثات قابل للتعديل.</p>
+          <div class="site-layout lease">
+            <div>
+              <h2>أسعار تأجير البوثات</h2>
+              <table class="offer-table" id="rentals">
+                <caption>الإيجار بالريال السعودي</caption>
+                <thead><tr><th scope="col">الفئة</th><th scope="col">كامل المدة</th><th scope="col">نصف المدة</th></tr></thead>
+                <tbody>
+                  <tr data-tier="A"><th scope="row">الكبيرة <bdi>A</bdi><small>٤ بوثات · ٣ × ٣ م</small></th><td>30,000</td><td>16,500</td></tr>
+                  <tr data-tier="B"><th scope="row">الصغيرة <bdi>B</bdi><small>٧ بوثات · ٢ × ٢ م</small></th><td>25,000</td><td>13,000</td></tr>
+                </tbody>
+              </table>
+              <p class="offer-detail">٥٠٪ عند توقيع العقد، والباقي وفق جدول الدفعات المتفق عليه.</p>
+              <p class="vat-note">الأسعار استرشادية ولا تشمل ضريبة القيمة المضافة.</p>
+              <button type="button" class="tour-open" data-tour="A1">عاين البوثات ومواقعها <span>↗</span></button>
+            </div>
+            <figure>
+              <img src="images/booths/plan.webp" alt="توزيع البوثات حول الجناح بين المدخل والمضمار">
+              <figcaption>مخطط توضيحي بالمقاسات الاسمية، يخضع للاعتماد التنفيذي.</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
       <section class="scene hero-center closing-scene" data-label="CONTACT">
         <div class="scene-inner">
           <h2>احجز موقعك خلف خط النهاية</h2><p class="lead">للاستفسار عن رعاية أو استئجار بوث، تواصل مع إدارة المبيعات والرعايات.</p>
-<div class="closing-contact"><a href="tel:0537870530">0537870530</a><a href="https://wa.me/966537870530">واتساب</a><a href="mailto:ehorseracesa@gmail.com">ehorseracesa@gmail.com</a></div>
+<div class="closing-contact"><a href="tel:0537870530">0537870530</a><a href="tel:0566186136">0566186136</a><a href="https://wa.me/966537870530">واتساب</a><a href="mailto:ehorseracesa@gmail.com">ehorseracesa@gmail.com</a></div>
 <p class="closing-brand">نسج وشّى | سباقات الخيل الإلكترونية <small dir="ltr">@ehorseracesa</small></p>
         </div>
       </section>
@@ -830,7 +852,7 @@
     <div class="scene-map-panel" role="dialog" aria-modal="true" aria-labelledby="sceneMapTitle">
       <div class="scene-map-head">
         <div>
-          <div class="eyebrow">7 SCENES · QUICK NAVIGATION</div>
+          <div class="eyebrow">6 SCENES · QUICK NAVIGATION</div>
           <h2 id="sceneMapTitle">فهرس ملف الرعاية</h2>
         </div>
         <button class="scene-map-close" id="sceneMapClose" type="button" aria-label="إغلاق الفهرس">×</button>
@@ -839,6 +861,35 @@
     </div>
   </aside>
 
+  <dialog id="boothTour" aria-labelledby="tourTitle">
+    <div class="tour-shell">
+      <header><h2 id="tourTitle">منطقة سباقات الخيل الإلكترونية</h2>
+        <button type="button" id="tourClose" autofocus aria-label="إغلاق المجسّم">×</button>
+      </header>
+      <div class="tour-view">
+        <img id="tourPoster" src="images/booths/plan.webp" alt="توزيع البوثات ومواقعها في المخطط">
+        <canvas id="tourCanvas" hidden aria-label="مجسّم الموقع. اسحب للتدوير أو اختر موقعًا من القائمة."></canvas>
+        <div class="tour-tools">
+          <button type="button" data-view="site">الموقع كاملًا</button>
+          <button type="button" data-view="top">من الأعلى</button>
+          <button type="button" data-view="C">الجناح</button>
+        </div>
+        <span id="tourHint">جارٍ تجهيز المجسّم…</span>
+      </div>
+      <aside class="tour-panel">
+        <div aria-live="polite">
+          <h3 id="tourName">مخطط الموقع</h3>
+          <p id="tourDetails"></p>
+          <div id="tourPrice"></div>
+        </div>
+        <div class="tour-picker" aria-label="اختيار البوث">
+          <div id="tierA" dir="ltr"></div><div id="tierB" dir="ltr"></div>
+        </div>
+        <p class="tour-note">تصوّر توضيحي للموقع. الأسعار بالريال السعودي قبل الضريبة.</p>
+      </aside>
+    </div>
+  </dialog>
+
   <div class="scroll-space" aria-hidden="true"></div>
 
   <script>
@@ -846,7 +897,9 @@
     "use strict";
     const GOLD = [202,178,131];
     const scenes = [...document.querySelectorAll(".scene")];
-    const sceneTitles = ["الرعايات والمساحات", "موقع المنطقة", "نسخ السباق", "برنامج التشغيل", "باقات الرعاية", "إيجار البوثات", "التواصل والحجز"];
+    // Particle presets belong to the original scene designs, independent of slide order.
+    const motionPresets = scenes.map(scene => ({COVER:0, "THE ZONE":1, PROGRAMME:3, SPONSORSHIP:4, BOOTHS:5, CONTACT:6})[scene.dataset.label]);
+    const sceneTitles = ["الرعايات والمساحات", "موقع المنطقة", "برنامج التشغيل", "باقات الرعاية", "إيجار البوثات", "التواصل والحجز"];
     const rail = document.getElementById("rail");
     const pageNow = document.getElementById("pageNow");
     const pageTotal = document.getElementById("pageTotal");
@@ -889,7 +942,7 @@
       if (!mobile) window.scrollTo({top: progress * (document.documentElement.scrollHeight - window.innerHeight), behavior:"instant"});
     });
 
-    function jump(target) {
+    function jump(target, instant=false) {
       const maxIdx = Math.max(1, scenes.length - 1);
       const frac = Math.max(0, Math.min(1, target / maxIdx));
       const totalH = document.documentElement.scrollHeight - window.innerHeight;
@@ -897,7 +950,7 @@
         mobileScene = Math.round(Math.max(0, Math.min(maxIdx, target)));
         progress = targetProgress = mobileScene / maxIdx;
       } else {
-        window.scrollTo({ top: frac * totalH, behavior: "smooth" });
+        window.scrollTo({ top: frac * totalH, behavior: instant || reduced ? "instant" : "smooth" });
       }
     }
 
@@ -931,6 +984,7 @@
     document.getElementById("printTop").addEventListener("click", () => window.print());
 
     window.addEventListener("keydown", e => {
+      if (document.getElementById("boothTour").open) return;
       if (mapOpen) {
         if (e.key === "Escape") { e.preventDefault(); closeSceneMap(); }
         if (e.key === "Tab") {
@@ -959,7 +1013,7 @@
     let touchStartY = 0, touchStartX = 0;
     window.addEventListener("touchstart", e => { touchStartY = e.touches[0].clientY; touchStartX = e.touches[0].clientX; }, { passive: true });
     window.addEventListener("touchend", e => {
-      if (mapOpen) return;
+      if (mapOpen || document.getElementById("boothTour").open) return;
       const diff = touchStartY - e.changedTouches[0].clientY;
       const diffX = touchStartX - e.changedTouches[0].clientX;
       const cur = Math.round(progress * (scenes.length - 1));
@@ -1252,7 +1306,7 @@
         return links;
       }
       snapToHorse() {
-        const index=Math.min(scenes.length-1,Math.floor(progress*scenes.length));
+        const index=motionPresets[Math.min(scenes.length-1,Math.floor(progress*scenes.length))];
         if(index!==0&&index!==4&&index!==6)return;
         const variant=index===4?1:(index===6?2:0);
         for(let k=0;k<this.parts.length;k++){
@@ -1396,6 +1450,7 @@
         this.t+=dt/1000;
         const now=performance.now();
         if(this.safeScene!==scene||now-this.safeStamp>240)this.refreshSafeZones(scene);
+        scene=motionPresets[scene];nextScene=motionPresets[nextScene];
         const ctx=this.ctx; ctx.globalCompositeOperation="source-over";ctx.fillStyle="rgba(5,5,4,.36)";ctx.fillRect(0,0,this.W,this.H);ctx.globalCompositeOperation="lighter";
         this.ripples=this.ripples.filter(r=>now-r.start<1200);
         const horseA=scene===0||scene===4||scene===6,horseB=nextScene===0||nextScene===4||nextScene===6;
@@ -1451,10 +1506,11 @@
       });
       setActive(index);
       progressBar.style.width=`${progress*100}%`;
-      horse.draw(dt,index,blend,Math.min(scenes.length-1,index+1));
+      if (!document.getElementById("boothTour").open) horse.draw(dt,index,blend,Math.min(scenes.length-1,index+1));
       requestAnimationFrame(frame);
     }
     syncScroll(); setActive(0); requestAnimationFrame(frame);
+    if (location.hash === "#booths") jump(scenes.findIndex(scene => scene.dataset.label === "BOOTHS"),true);
     window.EquestrianSponsorship = { jump, scenes, horse };
   })();
   </script>

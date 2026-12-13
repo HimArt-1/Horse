@@ -1,0 +1,86 @@
+.site-layout { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.3fr); align-items:center; gap:clamp(24px,4vw,76px); }
+.site-layout figure { margin:0; position:relative; }
+.site-layout figure img { width:100%; display:block; border:1px solid var(--line); }
+.site-layout figcaption,.lease caption { font-size:14px; color:var(--muted); text-align:right; margin:9px 0; }
+.site-data { display:flex; gap:20px; justify-content:space-between; margin:24px 0; border-block:1px solid var(--line); padding:16px 0; }
+.site-data dt { font-size:14px; color:var(--muted); }
+.site-data dd { margin:4px 0 0; color:var(--gold-light); font-size:23px; font-weight:600; }
+.tour-open, #boothTour button { background:#1b1814; color:var(--paper); border:1px solid var(--line-strong); font:inherit; cursor:pointer; padding:9px 16px; min-height:42px; }
+.tour-open { display:inline-flex; gap:24px; align-items:center; color:var(--gold-light); font-weight:600; }
+.tour-open:hover, #boothTour button:hover, #boothTour button[aria-pressed=true] { background:var(--gold-light); color:var(--ink); }
+.lease { grid-template-columns:1fr 1.15fr; }
+.lease .tour-open { margin-top:18px; white-space:nowrap; }
+.lease th small { display:block; color:var(--muted); font-weight:400; white-space:nowrap; margin-top:4px; }
+.lease td { color:var(--gold-light); font-size:clamp(20px,2vw,32px); font-weight:600; font-variant-numeric:tabular-nums; }
+.lease .offer-table { margin-top:12px; }
+.lease h2 { font-size:clamp(28px,3vw,48px); }
+body:has(#boothTour[open]) { overflow:hidden; }
+#boothTour { width:min(1550px,96vw); max-width:none; height:min(920px,94dvh); max-height:none; margin:auto; padding:0; background:#12110f; color:var(--paper); border:1px solid var(--line); overscroll-behavior:contain; }
+#boothTour::backdrop { background:#050406ed; }
+.tour-shell { display:grid; height:100%; grid-template-columns:minmax(0,1fr) clamp(286px,23vw,360px); grid-template-rows:auto 1fr; direction:ltr; }
+.tour-shell > * { direction:rtl; }
+.tour-shell header { display:flex; grid-column:1/-1; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding:10px 18px; }
+.tour-shell h2 { font-size:clamp(16px,1.7vw,23px); margin:0; }
+#boothTour #tourClose { font:28px/1 Arial; background:none; color:var(--paper); border:0; padding:0; width:44px; }
+.tour-view { background:#0e0b13; position:relative; min-height:0; overflow:hidden; }
+.tour-view canvas,.tour-view img { width:100%; height:100%; object-fit:contain; position:absolute; inset:0; }
+.tour-view canvas { touch-action:none; cursor:grab; }
+.tour-view canvas:active { cursor:grabbing; }
+.tour-tools,#tourHint { position:absolute; left:50%; transform:translateX(-50%); display:flex; gap:5px; white-space:nowrap; }
+.tour-tools { top:12px; }
+#boothTour .tour-tools button { font-size:14px; padding:6px 13px; }
+#tourHint { bottom:10px; background:#0d0a0be6; padding:5px 12px; color:#e3d7c7; font-size:13px; pointer-events:none; }
+.tour-panel { display:flex; flex-direction:column; justify-content:center; gap:28px; padding:24px; overflow:auto; border-inline-end:1px solid var(--line); }
+.tour-panel h3 { font-size:24px; color:var(--gold-light); }
+.tour-panel p { font-size:16px; }
+#tourPrice { display:flex; justify-content:space-between; gap:14px; margin-top:16px; }
+#tourPrice:empty { display:none; }
+#tourPrice span { font-size:14px; color:var(--muted); }
+#tourPrice strong { display:block; color:var(--paper); font-size:23px; }
+.tour-picker > div { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+#tierB { margin-top:8px; }
+#boothTour .tour-picker button { padding:4px; font:600 15px/1.4 monospace; }
+#boothTour #tierB button { border-color:#94769b; }
+.tour-panel .tour-note { font-size:13px; color:var(--muted); }
+@media screen and (max-width:1100px) {
+ .site-layout { grid-template-columns:1fr; gap:20px; }
+ .site-layout figure img { max-height:38dvh; object-fit:contain; }
+ .site-layout { max-width:750px; margin:auto; }
+ .site-data { margin:12px 0; }
+ .lease td { font-size:clamp(17px,5vw,24px); }
+ .lease .tour-open { margin-top:12px; font-size:14px; padding:6px 12px; }
+}
+@media screen and (max-width:800px) and (orientation:portrait) {
+ #boothTour { height:100dvh; width:100%; }
+ .tour-shell { grid-template-columns:100%; grid-template-rows:auto minmax(310px,1fr) auto; height:auto; min-height:100%; }
+ .tour-panel { gap:12px; padding:15px 18px max(15px,env(safe-area-inset-bottom)); }
+ .tour-panel h3 { font-size:20px; margin-bottom:4px; }
+ .tour-panel p { font-size:14px; }
+ #tourPrice { margin-top:6px; justify-content:flex-start; gap:24px; }
+ #tourPrice strong { font-size:19px; display:inline; margin-inline-start:7px; }
+ .tour-picker > div { grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+ #tierA { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ #boothTour .tour-tools button { font-size:13px; padding:4px 9px; }
+}
+@media screen and (max-height:610px) {
+ .tour-panel { justify-content:flex-start; padding:14px; gap:12px; }
+ .tour-shell header { padding-block:0; }
+ #boothTour { height:100dvh; width:100%; }
+ #tourHint { display:none; }
+ #boothTour .tour-tools button { padding:3px 8px; font-size:12px; min-height:34px; }
+}
+@media print {
+ .tour-open,#boothTour { display:none!important; }
+ .site-layout figure img { max-height:6.4in; object-fit:contain; }
+}
+.tour-view [hidden] { display:none!important; }
+@media print {
+  .skip-link { display:none!important; }
+  .cover { background:linear-gradient(90deg,transparent 27%,#090908 56%), url("images/arabian-horse-sunset.jpg") -36vw center/auto 100% no-repeat!important; }
+}
+@media screen and (max-height:700px) and (orientation:portrait) {
+ .tour-shell header { padding-block:0; }
+ .tour-panel { gap:8px; padding-block:9px; }
+ .tour-shell { grid-template-rows:auto minmax(284px,1fr) auto; }
+ #boothTour .tour-tools button { min-height:34px; }
+}
