@@ -2,8 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 import { bodyOf, clientIp, digest, isAdmin, sendJson } from './common.js';
 import { registerLoginAttempt } from './db.js';
-
-const booths = ['A1','A2','A3','A4','B1','B2','B3','B4','B5','B6','B7'];
+import { boothIds as booths } from '../../booth-layout.js';
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 
 function normalizePhone(value) {
@@ -75,7 +74,7 @@ const database = {
     const sql = await connection();
     if (!admin) return sql`SELECT booth FROM ehr_booth_bookings WHERE released IS NULL`;
     return sql`SELECT id, booth, name, phone, created, released FROM ehr_booth_bookings
-      ORDER BY released DESC NULLS FIRST, created DESC LIMIT 41`;
+      ORDER BY released DESC NULLS FIRST, created DESC LIMIT ${booths.length + 30}`;
   },
   async allow(req) {
     const key = 'booths:' + digest(clientIp(req));

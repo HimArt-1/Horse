@@ -21,7 +21,7 @@
 @media(max-width:840px){.utility-button{display:inline-block}}
 
 .reservations { scroll-margin-top:92px; padding:clamp(15px,2vw,28px); margin-bottom:18px; }
-#inventory { display:grid; grid-template-columns:repeat(11,minmax(0,1fr)); gap:7px; margin:20px 0 10px; }
+#inventory { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px; margin:20px 0 10px; }
 .reservations button,.contact-tenant { font:inherit; font-size:13px; padding:9px 14px; min-height:40px; color:var(--gold-soft); background:#191710; border:1px solid var(--line); border-radius:5px; cursor:pointer; }
 #inventory button { color:#afcfae; display:grid; justify-items:center; padding:10px 0; gap:3px; background:#131b15; border-color:#2c4033; font-size:12px; }
 #inventory button.taken { color:#ffb6a3; border-color:#673e33; background:#2b1c17; }
@@ -41,9 +41,11 @@
 #changeBooking h3 { margin:0; }
 #changeBooking>div { display:flex; gap:10px; justify-content:end; }
 #changeBooking #saveChange { color:#120f0a; background:var(--gold-soft); }
-@media(max-width:950px) { #inventory { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+
 @media(max-width:700px) {
- #inventory { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ #inventory { gap:3px; margin-inline:-5px; }
+ #inventory button { font-size:clamp(10px,2.9vw,12px); }
+ #inventory button b { font-size:16px; }
  .reservation-row { display:grid; grid-template-columns:auto 1fr auto; gap:9px; }
  .reservation-row div { grid-column:span 2; }
  .reservation-row a[dir] { grid-column:span 3; justify-self:end; }

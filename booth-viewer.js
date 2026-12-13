@@ -1,10 +1,5 @@
-// Nominal dimensions in metres. North is -Z, the finish line is southeast.
-const positions = {A1:48,A2:141,A3:219,A4:312,B1:-17,B2:17,B3:82,B4:110,B5:180,B6:250,B7:278};
+import { boothIds, entrance, locationOf } from './booth-layout.js';
 const radians = degrees => degrees * Math.PI / 180;
-function locationOf(id) {
-  const a = radians(positions[id]), large = id[0] === 'A', r = large ? 12.7 : 13.2;
-  return {x:r*Math.sin(a), z:-r*Math.cos(a), a, size:large ? 3 : 2};
-}
 const circle = Math.PI*2;
 
 function paint(T,w,h,draw) {
@@ -110,8 +105,7 @@ export function createSite(T, raceImage) {
     ring(floor,violet,radius,.031,.048);
   }
   neon(14.63,1.8);neon(3.58,1.2);
-  for(const deg of [0,...Object.values(positions)]){
-    const a=radians(deg);
+  for(const a of boothIds.map(id=>locationOf(id).a)){
     for(const s of [-1,1]){
       const x=7.38*Math.sin(a)+s*.67*Math.cos(a), z=-7.38*Math.cos(a)+s*.67*Math.sin(a);
       box(floor,copper,x,.009,z,.038,.012,6.2).rotation.y=-a;
@@ -121,7 +115,11 @@ export function createSite(T, raceImage) {
     }
   }
   for(let i=-35;i<=35;i+=5)wash(floor,pool,i,16.68,3.5,7);
-  const gate=group('E1',0,-14.5);
+  const gate=group('E1',14.5*Math.sin(entrance),-14.5*Math.cos(entrance),-entrance);
+  for(const s of [-1,1]){
+    box(gate,copper,s*1.25,.012,5, .05,.014,10);
+    for(let i=0;i<10;i++) box(gate,gold,s*1.25,.024,i+.45,.065,.018,.3);
+  }
   for(const s of [-1,1]){
     box(gate,black,s*1.75,1.58,0,.36,3.18,.48);
     box(gate,violet,s*1.66,1.58,.25,.045,3.15,.02);
@@ -131,7 +129,7 @@ export function createSite(T, raceImage) {
   add(gate,flat,sign('E1   /   ENTRY'),0,3.22,.25,3.45,.75,1);
   box(gate,roof,0,-.05,-7,3.45,.1,14);
   for(let i=0;i<80;i++) {
-    const a=i*circle/80;
+    const a=i*circle/80+entrance;
     const g=group('Garden',15.5*Math.sin(a),-15.5*Math.cos(a),-a);
     if(i<2 || i>78) continue;
     for(let j=0;j<7;j++) {
@@ -149,7 +147,7 @@ export function createSite(T, raceImage) {
   }
   // A separate line of small trees and uplights outside the commercial footprint.
   for(let i=2;i<47;i++){
-    const a=circle*i/48, r=17+random()*3;
+    const a=circle*i/48+entrance, r=17+random()*3;
     if(-r*Math.cos(a)>15.3)continue;
     const t=group('Tree',Math.sin(a)*r,-Math.cos(a)*r);
     const height=1.55+random()*1.7;
@@ -169,7 +167,7 @@ export function createSite(T, raceImage) {
     c.fillStyle='#32152433'; for(let x=0;x<256;x+=12)c.fillRect(x,0,1,256);
   }));
   const screen=raceImage?image(raceImage):sign('E-HORSE');
-  for(const id of Object.keys(positions)){
+  for(const id of boothIds){
     const {x,z,a,size:w}=locationOf(id), h=w/2;
     const g=group(id,x,z,-a);
     const edge=w===3?gold:violet;
@@ -297,8 +295,8 @@ function makeViewer(T,canvas,onPick) {
   scene.add(batch(T,createSite(T,texture)));
   const labels=[], picks=[],ray=new T.Raycaster();
   const hidden=new T.MeshBasicMaterial({visible:false});
-  for(const id of [...Object.keys(positions),'C','E1']){
-    const {x,z,a,size}=id==='C'?{x:0,z:0,a:0,size:6}:id==='E1'?{x:0,z:-14.5,a:0,size:3.5}:locationOf(id);
+  for(const id of [...boothIds,'C','E1']){
+    const {x,z,a,size}=id==='C'?{x:0,z:0,a:0,size:6}:id==='E1'?{x:16.7*Math.sin(entrance),z:-16.7*Math.cos(entrance)}:locationOf(id);
     const tag=paint(T,192,100,c=>{
       const tint=id.startsWith('B')?'#dec0ff':'#ffdc99';
       c.fillStyle='#130f18'; c.fillRect(6,5,180,90);
@@ -307,13 +305,13 @@ function makeViewer(T,canvas,onPick) {
     });
     const sprite=new T.Sprite(new T.SpriteMaterial({map:tag,depthTest:false,depthWrite:false,fog:false}));
     sprite.userData.normal=tag;
-    if(id in positions) sprite.userData.booked=paint(T,192,158,c=>{
+    if(boothIds.includes(id)) sprite.userData.booked=paint(T,192,158,c=>{
       c.fillStyle='#391a1b'; c.fillRect(4,4,184,150);
       c.strokeStyle='#ffb6a3'; c.lineWidth=5; c.strokeRect(4,4,184,150);
       c.textAlign='center'; c.fillStyle='#fff1df'; c.font='bold 72px Arial'; c.fillText(id,96,73);
       c.fillStyle='#ffb6a3'; c.font='bold 46px Arial'; c.fillText('محجوز',96,129);
     });
-    sprite.position.set(x,id==='E1'?4:3,z);
+    sprite.position.set(x,id==='E1'?4.6:3,z);
     sprite.renderOrder=10; sprite.name=id; labels.push(sprite);
     if(id!=='E1'){
       const hit=new T.Mesh(new T.BoxGeometry(size,2.7,size),hidden);
@@ -336,11 +334,13 @@ function makeViewer(T,canvas,onPick) {
       spot.position.copy(point).add(new T.Vector3(-r*Math.sin(a),.81,r*Math.cos(a)));
       accent.position.copy(point).add(new T.Vector3(1.94*Math.cos(a),-.99,1.94*Math.sin(a)));
     }
+    const pixels=Math.min(canvas.clientWidth,canvas.clientHeight);
     for(const tag of labels){
       tag.visible=overview;
-      const width=reserved.has(tag.name) ? Math.min(64,Math.max(40,canvas.clientWidth*.075)) : Math.min(51,Math.max(31,canvas.clientWidth*.062));
-      const scale=width*2*Math.tan(radians(camera.fov/2))*tag.position.distanceTo(camera.position)/canvas.clientHeight;
       const booked=reserved.has(tag.name);
+      const width=tag.name==='E1' ? Math.min(38,pixels*.076)
+        : Math.min(booked?62:54,pixels*(booked ? .10 : .088));
+      const scale=width*2*Math.tan(radians(camera.fov/2))*tag.position.distanceTo(camera.position)/canvas.clientHeight;
       tag.material.map=booked?tag.userData.booked:tag.userData.normal;
       tag.scale.set(scale,scale*(booked ? .82 : .52),1);
     }
@@ -358,7 +358,9 @@ function makeViewer(T,canvas,onPick) {
     camera.aspect=w/h;camera.updateProjectionMatrix();
     const span=2*Math.tan(radians(camera.fov/2))*Math.min(1- Math.min(.29,100/h),w/h*.93);
     if(overview){
-      point.set(0,0,id==='top'?1.9:3.3);
+      // Leave the northern entry tag clear of the toolbar on short screens.
+      const inset=Math.max(0,Math.min(1,(520-h)/180));
+      point.set(0,0,id==='top'?1.9-3.4*inset:3.3-2.1*inset);
       yaw=0; pitch=radians(id==='top'?89.95:47);distance=(id==='top'?39:34)/span;
     }else if(id==='C'){
       point.set(0,1.28,0); yaw=.18; pitch=.31; distance=8.2/span;
@@ -422,7 +424,7 @@ function select(id,animate=true){
   const price=document.getElementById('tourPrice');
   price.replaceChildren();
   for(const b of tour.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed',String(b.dataset.view===id));
-  if(id in positions){
+  if(boothIds.includes(id)){
     const large=id[0]==='A';
     name.textContent='بوث '+id;
     details.textContent=large?'الفئة الكبيرة · ٣ × ٣ م':'الفئة الصغيرة · ٢ × ٢ م';
@@ -431,8 +433,8 @@ function select(id,animate=true){
     name.textContent='جناح السباقات';
     details.textContent='جناح دائري بقطر ٦ أمتار في وسط المنطقة.';
   }else{
-    name.textContent='١١ بوثًا حول الجناح';
-    details.textContent='٤ بوثات كبيرة و٧ صغيرة. المدخل E1 بين B1 وB2، والمضمار أمام المنطقة.';
+    name.textContent='١٤ بوثًا حول الجناح';
+    details.textContent='٧ بوثات كبيرة و٧ صغيرة. المدخل بين B1 وA5، والمضمار أمام المنطقة.';
   }
   showAvailability();
   if(viewer){
@@ -440,7 +442,7 @@ function select(id,animate=true){
     hint.textContent=id==='site'||id==='top'?'اسحب للتدوير أو اضغط على بوث':'اسحب لتدوير المجسّم';
   }
 }
-for(const id of Object.keys(positions)){
+for(const id of boothIds){
   const button=document.createElement('button');
   button.type='button';button.dataset.view=id;button.textContent=id;
   button.setAttribute('aria-label','بوث '+id);
@@ -480,7 +482,7 @@ let reserved=new Set(), availability='loading', requestVersion=0;
 let selection, reviewing=false, sending=false, requestId;
 
 function showAvailability(){
-  const ready=availability==='ready', chosen=current in positions, booked=reserved.has(current);
+  const ready=availability==='ready', chosen=boothIds.includes(current), booked=reserved.has(current);
   const status=el('tourStatus'), note=el('availabilityNote');
   status.hidden=!chosen||!ready;
   status.textContent=booked?'محجوز':'متاح';
@@ -490,7 +492,7 @@ function showAvailability(){
   note.textContent=offline?'الحجز متاح عبر الموقع المتصل بالإنترنت.':
     availability==='error'?'تعذّر التحقق من التوافر.':
     !ready?'جارٍ التحقق من التوافر…':
-    !chosen?'اختر رقم البوث · المتاح '+(Object.keys(positions).length-reserved.size)+' من 11':
+    !chosen?'اختر رقم البوث · المتاح '+(boothIds.length-reserved.size).toLocaleString('ar-EG')+' من '+boothIds.length.toLocaleString('ar-EG'):
     booked?'هذا البوث محجوز. اختر بوثًا آخر.':'';
   for(const button of tour.querySelectorAll('.tour-picker button')){
     const id=button.dataset.view, taken=reserved.has(id);
@@ -509,7 +511,7 @@ async function refreshStatus(){
     if(!response.ok||!Array.isArray(data.reserved)) throw new Error();
     if(version!==requestVersion) return;
     const changed=reserved.size!==data.reserved.length||data.reserved.some(id=>!reserved.has(id));
-    reserved=new Set(data.reserved);
+    reserved=new Set(data.reserved.filter(id=>boothIds.includes(id)));
     availability='ready';
     if(changed) viewer?.refresh();
   }catch{
@@ -534,7 +536,7 @@ function stage(review){
   submit.disabled=false;
 }
 el('reserveBooth').onclick=()=>{
-  if(!(current in positions)||reserved.has(current)||availability!=='ready'||sending) return;
+  if(!boothIds.includes(current)||reserved.has(current)||availability!=='ready'||sending) return;
   selection=current;
   requestId=crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g,
     c=>(Number(c) ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> (c/4)).toString(16));
